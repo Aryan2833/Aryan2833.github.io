@@ -23,8 +23,6 @@ const cent = ms => (ms / DAY + 2440587.5 - 2451545) / 36525;
 const at = (day, hour) => Date.UTC(day.y, day.m - 1, day.d) + hour * HOUR - IST;
 const dayOf = ms => { const t = new Date(ms + IST); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; };
 const addDays = (day, n) => dayOf(at(day, 12) + n * DAY);
-/* before 7 in the morning, "tonight" is still the night that began yesterday */
-const tonight = ms => dayOf(ms - 7 * HOUR);
 const clock = ms => { const t = new Date(ms + IST), h = t.getUTCHours(); return `${h % 12 || 12}:${String(t.getUTCMinutes()).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
 
 /* ---- where things are ---- */
@@ -81,8 +79,12 @@ function bodies(ms) {
   R.Moon = tilt([cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat)], 23.4393 - .013 * t);
   R.elong = apart(R.Moon, R.Sun);
   R.lit = (1 - cos(R.elong)) / 2;
+  /* how much of the Moon's width is inside Earth's shadow: above 1 the eclipse is total, below 0 there is none */
+  const km = 385000.56 - 20905.355 * cos(m) - 3699.111 * cos(2 * D - m) - 2955.968 * cos(2 * D) - 569.925 * cos(2 * m);
+  const deg = x => Math.asin(x / km) / RAD, half = deg(1737.4), dark = 1.02 * (deg(6378.14) + .0024 - .2666 / re);
+  R.shade = (dark + half - (180 - R.elong)) / (2 * half);
   /* a full eclipse all but switches the moonlight off */
-  R.shine = R.elong > 179.58 ? .03 : R.lit;
+  R.shine = R.shade >= 1 ? .03 : R.lit;
   /* the Sun's own longitude along the zodiac, in the J2000 frame that shower calendars use */
   R.sunLon = turn(Math.atan2(-E[1], -E[0]) / RAD);
   R.waxing = turn(lon - (R.sunLon + 1.397 * t)) < 180;
@@ -169,6 +171,11 @@ function phaseName(elong, waxing) {
   return elong > 150 ? 'Nearly full Moon' : 'Gibbous Moon';
 }
 
+/* until the Sun is up, "tonight" is still the night that began yesterday */
+function tonight(ms, spot) {
+  const day = dayOf(ms - 12 * HOUR), rise = crossing(at(day, 24), at(day, 36), -.833, spot);
+  return ms < rise ? day : dayOf(ms);
+}
 /* when the Sun crosses a height between two times */
 function crossing(from, to, h, spot) {
   const f = ms => altOf(place(ms, spot.lat, spot.lon)(bodies(ms).Sun)) - h;
@@ -192,17 +199,16 @@ function night(day, spot, sky, opt = {}) {
   for (let ms = t0; ms < rise; ms += step) {
     const B = bodies(ms), here = place(ms, spot.lat, spot.lon), sunAlt = altOf(here(B.Sun)), moon = lowerMoon(here(B.Moon)), moonAlt = altOf(moon);
     const lim = limit(sky, sunAlt, moonAlt, B.shine), fr = { shine: B.shine, ms, sunAlt, moonAlt, lim, cloud: cloud(ms), sum: 0, ids: [] };
+    const veil = fr.cloud == null ? 1 : along([[20, 1], [60, .6], [90, .1], [100, .05]], fr.cloud);
     frames.push(fr);
     if (sunAlt > -3) continue;
-    const add = (id, base, v, value) => { const w = value * along([[5, .45], [20, .8], [40, 1], [90, 1]], altOf(v)); note(id, base, ms, v, w); fr.ids.push([id, w]); };
+    const add = (id, base, v, value) => { const w = value * along([[5, .45], [20, .8], [40, 1], [90, 1]], altOf(v)); note(id, base, ms, v, w * veil); fr.ids.push([id, w]); };
     const clear = [];
     if (moonAlt > 4 && B.elong > 9) {
       clear.push(['the Moon', moon, 'moon']);
       const flat = B.elong > 150;
       add('moon', () => ({ name: phaseName(B.elong, B.waxing), kind: 'moon', tool: 'eyes', line: `${Math.round(B.lit * 100)}% lit${flat ? ', and bright enough to hide faint stars' : ''}`, how: flat ? 'So bright that craters look washed out. The dark patches are old lava plains, big enough to see with bare eyes.' : 'Look along the line between light and dark. Shadows are longest there, so binoculars show craters.' }), moon, flat ? 2 : 3);
-      /* Earth's shadow: how far the Moon is from the point opposite the Sun */
-      const off = 180 - B.elong;
-      if (off < .95) add('eclipse', () => ({ name: 'Eclipse of the Moon', kind: 'event', tool: 'eyes', best: 9, line: 'The Moon passes through Earth\'s shadow', how: 'Safe to watch with bare eyes. A full eclipse turns the Moon copper red.' }), moon, along([[.4, 10], [.95, 5]], off)), found.eclipse.off = Math.min(found.eclipse.off ?? 9, off);
+      if (B.shade > 0) add('eclipse', () => ({ name: 'Eclipse of the Moon', kind: 'event', tool: 'eyes', best: 9, line: 'The Moon passes through Earth\'s shadow', how: 'Safe to watch with bare eyes. A full eclipse turns the Moon copper red.' }), moon, 5 + 5 * Math.min(1, B.shade)), found.eclipse.seen[found.eclipse.seen.length - 1].shade = B.shade;
     }
     for (const n in PLANET_INFO) {
       const v = here(B[n]), alt = altOf(v), [value, low, tool, line, how] = PLANET_INFO[n], mag = B.mag[n];
@@ -234,7 +240,7 @@ function night(day, spot, sky, opt = {}) {
     }
     /* the best few things count, and the rest add a little */
     fr.sum = fr.ids.map(x => x[1]).sort((a, b) => b - a).reduce((s, w, i) => s + w * .75 ** i, 0);
-    if (fr.cloud != null) fr.sum *= along([[20, 1], [60, .6], [90, .1], [100, .05]], fr.cloud);
+    fr.sum *= veil;
   }
   const ahead = frames.filter(f => f.ms >= from - step && f.sum > 0);
   /* sitting up past half eleven has to earn it */
@@ -244,14 +250,15 @@ function night(day, spot, sky, opt = {}) {
   /* most people are asleep at 4 am, so things you can see in the evening come first */
   const rank = i => i.score * (i.best.ms <= Math.max(late, from + 2 * HOUR) ? 1 : .5);
   const items = Object.values(found).map(o => {
-    const left = o.seen.filter(x => x.ms >= from - step), eve = left.filter(x => x.ms <= late), use = eve.some(x => x.alt > Math.min(25, .6 * Math.max(...left.map(q => q.alt)))) ? eve : left;
+    const deep = o.id === 'eclipse' && Math.max(...o.seen.map(x => x.shade)), left = o.seen.filter(x => x.ms >= from - step), eve = left.filter(x => x.ms <= late), use = eve.some(x => x.alt > Math.min(25, .6 * Math.max(...left.map(q => q.alt)))) ? eve : left;
     const wait = x => use.length ? .06 * (x.ms - use[0].ms) / HOUR : 0;
-    const top = (use.length ? use : o.seen).reduce((p, x) => !p || x.value * (x.rate ? 1 : 1 - .3 * wait(x)) > p.value * (p.rate ? 1 : 1 - .3 * wait(p)) + 1e-6 ? x : p, null);
+    /* an eclipse is best at its deepest, whatever the hour */
+    const top = deep && left.length ? left.reduce((p, x) => x.shade > p.shade ? x : p) : (use.length ? use : o.seen).reduce((p, x) => !p || x.value * (x.rate ? 1 : 1 - .3 * wait(x)) > p.value * (p.rate ? 1 : 1 - .3 * wait(p)) + 1e-6 ? x : p, null);
     const spans = []; for (const x of o.seen) { const s = spans[spans.length - 1]; s && x.ms - s[1] <= step ? s[1] = x.ms : spans.push([x.ms, x.ms]); }
     const it = { ...o, best: top, spans: spans.map(([a, b]) => [a, Math.min(rise, b + step)]), gone: !left.length, score: top.value };
     if (it.gap != null) { it.line = `About ${it.gap < 1 ? 'half a finger' : it.gap < 2.5 ? 'a finger' : it.gap < 4 ? 'two fingers' : 'three fingers'} apart at arm's length`; it.how = it.a === 'the Moon' ? `The Moon moves past ${it.b} in a few hours, so look again later the same night and the gap will have changed.` : `${it.a} and ${it.b} only look close. One is far behind the other.`; }
     if (it.peak) { const r = top.rate; it.line = `About ${r < 10 ? Math.round(r) : Math.round(r / 5) * 5} an hour from here${it.off < .6 ? ', at its peak' : ''}`; it.how += ' They can appear anywhere, so lie back, look at the darkest part of the sky and give it half an hour.'; it.atPeak = it.off < .6; }
-    if (it.id === 'eclipse') { it.line = it.off < .42 ? 'Total: the whole Moon goes into Earth\'s shadow' : 'Partial: Earth\'s shadow takes a bite out of the Moon'; }
+    if (it.id === 'eclipse') { it.line = deep >= 1 ? 'Total: the whole Moon goes into Earth\'s shadow' : 'Partial: Earth\'s shadow takes a bite out of the Moon'; }
     return it;
   }).sort((a, b) => a.gone - b.gone || rank(b) - rank(a));
   if (best) best.top = best.ids.sort((a, b) => b[1] - a[1]).map(([id]) => items.find(i => i.id === id));

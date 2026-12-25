@@ -9,7 +9,8 @@ const KEY = 'terrace-tonight';
 let pref = { city: 'ahmedabad', sky: null };
 try { pref = { ...pref, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 if (!S.CITIES.some(c => c.id === pref.city)) pref.city = 'ahmedabad';
-let day = S.tonight(Date.now()), t = 0, az = 90, up = 20, pick = null, all = false, N, spot, sky, clouds = null, live;
+const thisNight = () => S.tonight(Date.now(), S.CITIES.find(c => c.id === pref.city));
+let day = thisNight(), t = 0, az = 90, up = 20, pick = null, all = false, N, spot, sky, clouds = null, live;
 const same = (a, b) => a.y === b.y && a.m === b.m && a.d === b.d;
 const iso = d => `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`;
 const word = (d, o) => new Date(Date.UTC(d.y, d.m - 1, d.d)).toLocaleDateString('en-IN', { timeZone: 'UTC', ...o });
@@ -21,7 +22,7 @@ const mid = n => n.replace(/^The /, 'the ');
 const nameIn = i => i.id === 'moon' ? 'the Moon' : i.id === 'eclipse' ? 'an eclipse of the Moon' : i.id.startsWith('shower') ? 'the ' + i.name : mid(i.name);
 function plan(jump = true) {
   spot = S.CITIES.find(c => c.id === pref.city); sky = pref.sky || spot.sky;
-  live = same(day, S.tonight(Date.now()));
+  live = same(day, thisNight());
   N = S.night(day, spot, sky, { from: live ? Date.now() : 0, cloud: cloudAt });
   $('#city').value = spot.id; $('#sky').value = sky; $('#date').value = iso(day);
   const b = N.best, el = $('#t');
@@ -60,7 +61,7 @@ async function getCloud() {
   const c = S.CITIES.find(x => x.id === pref.city), say = $('#cloud');
   const words = () => {
     const f = N.frames.filter(x => x.cloud != null && x.sunAlt < -6 && x.ms < S.at(day, 25));
-    if (!f.length) return say.textContent = clouds?.id === c.id ? 'The cloud forecast doesn\'t reach this night yet.' : 'No cloud forecast here, so look out of the window first.';
+    if (!f.length) return say.textContent = clouds?.id === c.id ? 'The cloud forecast covers only the next two weeks.' : 'No cloud forecast here, so look out of the window first.';
     const v = Math.round(f.reduce((s, x) => s + x.cloud, 0) / f.length);
     say.textContent = `${v < 20 ? 'Clear evening forecast' : v < 55 ? 'Some cloud forecast this evening' : v < 85 ? 'Mostly cloudy evening forecast' : 'Solid cloud forecast this evening'}, about ${v}% cover.`;
   };
@@ -138,7 +139,7 @@ function paint() {
   if (ma > -1) {
     const p = P(moon); if (ma > 0) spots.push([moon, S.phaseName(B.elong, B.waxing), 'moon']);
     if (on(p)) {
-      const r = W < 600 ? 13 : 17, q = P(S.unit(moon.map((x, k) => x + sun[k] * .02))) || p, a = Math.atan2(q[1] - p[1], q[0] - p[0]), dark = 180 - B.elong < .5;
+      const r = W < 600 ? 13 : 17, q = P(S.unit(moon.map((x, k) => x + sun[k] * .02))) || p, a = Math.atan2(q[1] - p[1], q[0] - p[0]), dark = B.shade > .9;
       glow(p[0], p[1], r * (3 + 6 * B.shine), '255,240,205', .12 + .4 * B.shine); disc(p[0], p[1], r, '#33457c');
       g.save(); g.translate(p[0], p[1]); g.rotate(a); g.beginPath(); g.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); g.ellipse(0, 0, r * Math.abs(1 - 2 * B.lit), r, 0, Math.PI / 2, -Math.PI / 2, B.lit < .5); g.closePath(); g.fillStyle = dark ? '#d2643c' : '#fff6da'; g.fill(); g.clip();
       g.rotate(-a); for (const [x, y, s] of [[-.3, -.35, .24], [.15, -.45, .17], [.35, -.1, .2], [-.45, .08, .2], [-.12, .05, .13], [.2, .35, .1]]) disc(x * r, y * r, s * r, dark ? '#b04e2c' : '#e2d5ae'); g.restore();
@@ -237,7 +238,7 @@ cv.onkeydown = e => { const k = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], Arro
 /* ---- nights and places ---- */
 const go = d => { if (!(d.y >= 2000 && d.y <= 2049)) return; day = d; touched = false; plan(); soon(); getCloud(); };
 $('#city').innerHTML = S.CITIES.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
-$('#city').onchange = e => { pref.city = e.target.value; pref.sky = null; save(); touched = false; plan(); soon(); getCloud(); };
+$('#city').onchange = e => { pref.city = e.target.value; pref.sky = null; save(); if (live) day = thisNight(); touched = false; plan(); soon(); getCloud(); };
 $('#sky').onchange = e => { pref.sky = e.target.value; save(); plan(); soon(); getCloud(); };
 $('#prev').onclick = () => go(S.addDays(day, -1)); $('#next').onclick = () => go(S.addDays(day, 1));
 $('#date').min = '2000-01-01'; $('#date').max = '2049-12-31';
@@ -264,7 +265,7 @@ const hold = () => ({ day, t, pick, az, up });
 self.claude?.hot?.snapshot?.(hold);
 plan(); const ro = new ResizeObserver(size); ro.observe(cv); document.fonts?.ready.then(draw); soon(); getCloud();
 /* a page left open rolls on with the night */
-setInterval(() => { if (live && !touched && !document.hidden) { day = S.tonight(Date.now()); plan(); } }, 5 * MIN);
+setInterval(() => { if (live && !touched && !document.hidden) { day = thisNight(); plan(); } }, 5 * MIN);
 const start = d => { if (d?.day) { day = d.day; plan(); ({ t, pick, az, up } = { ...hold(), ...d }); $('#t').value = (t - N.set) / MIN; touched = true; list(); tick(); soon(); } };
 self.claude?.hot?.ready?.(start);
 }
