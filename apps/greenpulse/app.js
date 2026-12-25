@@ -133,7 +133,8 @@ const trees = (s) => { const n = s.ha * USABLE * PLANTING[S.plant].perHa; return
 const title = (s) => s.name || `Near ${s.near}`;
 const srcTitle = (s) => (s.kind === 'dust' ? `Near ${s.near}` : s.kind === 'dump' ? 'Pirana dump' : `Industry in ${ward.get(s.ward).name}`);
 const day = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-const overdue = (c) => c.status === 'Reported' && c.reported && Date.now() - Date.parse(c.reported) > FOLLOW_UP_DAYS * 864e5;
+const lastTouch = (c) => c.chased || c.reported;
+const overdue = (c) => c.status === 'Reported' && c.reported && Date.now() - Date.parse(lastTouch(c)) > FOLLOW_UP_DAYS * 864e5;
 const many = (n, w) => `${num(n)} ${w}${n === 1 ? '' : 's'}`;
 const shadeOf = (v) => { // pale pink to magenta
   const t = Math.max(0, Math.min(1, (v - 35) / 50)), a = [255, 226, 240], b = [214, 18, 126];
@@ -220,14 +221,19 @@ map.on('click', (e) => {
   if (!picking) return;
   const lat = +e.latlng.lat.toFixed(5), lon = +e.latlng.lng.toFixed(5), id = String(Date.now()), key = `own-${id}`;
   const w = GP.wards.find((x) => inside(lat, lon, x.g));
-  cases[key] = { type: 'own', id, kind: picking, status: STATUS.air[0], note: '', seen: [], lat, lon, ward: w ? w.name : '', title: `${SOURCE[picking].one}${w ? `, ${w.name}` : ''}`, added: new Date().toISOString() };
+  const place = { lat, lon, ward: w ? w.name : '', title: `${SOURCE[picking].one}${w ? `, ${w.name}` : ''}` };
+  if (moving) { const c = cases[moving], k = moving; Object.assign(c, place); delete c.close; persist(); pick(null); return go(k); }
+  cases[key] = { type: 'own', id, kind: picking, status: STATUS.air[0], note: '', seen: [], ...place, added: new Date().toISOString() };
   persist(); pick(null); go(key);
 });
-function pick(kind) {
+let moving = null; // the case whose pin is being moved, if any
+function pick(kind, key = null) {
   picking = kind;
+  moving = key;
   $('#map').classList.toggle('pick', !!kind);
   $('#hint').hidden = !kind;
-  if (kind) { $('#hint span').textContent = `Tap the map where you saw the ${SOURCE[kind].label.toLowerCase()}.`; if (narrow.matches) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }
+  $('#mapwrap').classList.toggle('picking', !!kind);
+  if (kind) { $('#hint span').textContent = key ? 'Zoom in, then tap the right spot.' : `Tap where you saw the ${SOURCE[kind].label.toLowerCase()}. You can move the pin later.`; if (narrow.matches) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }
 }
 new ResizeObserver(() => map.invalidateSize({ pan: false })).observe($('#map'));
 
@@ -282,7 +288,7 @@ const views = {
   sources() {
     const n = SRC.sources.filter((s) => s.kind === 'dust').length, m = GP.stations.find((x) => x.name === 'Maninagar') || GP.stations[0];
     return `<h2>Find it, visit it, get it fixed</h2>
-      <p>Satellite photos show <b>${n} places</b> where ground was cleared in the past year, mostly for building. Those closest to people and schools come first.</p>
+      <p>Satellite photos show <b>${n} places</b> where ground was cleared in the past year, often for building. Those closest to people and schools come first.</p>
       <div class="box"><h3>Saw burning or smoke yourself?</h3><p class="sm soft">Satellites miss small fires. Put it on the map and write the complaint.</p>
       <div class="row" style="margin-top:10px">${OWN.map((k) => `<button class="btn" data-pick="${k}">${SOURCE[k].label}</button>`).join('')}</div></div>
       <p class="sm soft">Best time to look: after dark. On winter nights fine dust at ${esc(m.name)} is around ${Math.round(Math.max(...m.hour))}, against ${Math.round(Math.min(...m.hour))} in the late afternoon. <button class="link in" data-go="guide">See the hours</button></p>
@@ -296,7 +302,7 @@ const views = {
       <div class="row" style="flex-wrap:nowrap">${s.g ? badge(s.v) : ''}<div><h2>${esc(s.g ? srcTitle(s) : c.title)}</h2><p class="soft">${s.g ? `${k.one}. ${num(s.ha)} hectares, ${esc(ward.get(s.ward).name)} ward.` : `Added by you on ${day(c.added)}.`}</p></div></div>
       ${s.kind === 'dust' && s.g ? `<div class="shots"><figure><canvas id="shot-old" width="380" height="300" role="img" aria-label="Satellite photo from last December"></canvas><figcaption>December 2025</figcaption></figure><figure><canvas id="shot-new" width="380" height="300" role="img" aria-label="Satellite photo from this December"></canvas><figcaption>December 2026</figcaption></figure></div>` : ''}
       <div class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}" target="_blank" rel="noopener">Open in Google Maps</a>
-      <button class="btn${c ? '' : ' go'}" id="follow">${c ? 'Remove from my cases' : 'Add to my cases'}</button></div>
+      <button class="btn${c ? '' : ' go'}" id="follow">${c ? 'Remove from my cases' : 'Add to my cases'}</button>${s.g ? '' : '<button class="btn" id="movepin">Move the pin</button>'}</div>
       <div class="fact"><h3>Who is close, within ${NEAR} m</h3><p style="display:block">${s.g ? `About ${num(s.ppl)} people. ` : ''}${closeText(s)}.</p>${n.list.length ? `<ul class="plain sm">${n.list.slice(0, 5).map((x) => `<li>${esc(x.n)}, ${x.d < 10 ? 'at the edge' : `${Math.round(x.d / 10) * 10} m`}</li>`).join('')}</ul>` : ''}</div>
       <div class="fact"><h3>What did you see there?</h3><p class="sm soft" style="display:block">${s.g ? 'A photo from space is not proof of pollution. Visit first, then tick what you find.' : 'Tick all that apply.'}</p>
       ${k.signs.map((t, i) => `<label class="check"><input type="checkbox" id="sign-${i}" data-sign="${i}"${seen.includes(i) ? ' checked' : ''}> ${t}</label>`).join('')}
@@ -394,7 +400,7 @@ const views = {
       <h3>Why trees are a separate section</h3>
       <p>A UK government <a href="https://uk-air.defra.gov.uk/assets/documents/reports/cat09/1807251306_180509_Effects_of_vegetation_on_urban_air_pollution_v12_final.pdf" target="_blank" rel="noopener">expert review</a> found that planting is unlikely to cut fine dust by more than a few percent. Trees are still worth planting for shade. Of those the city planted from 2019 to 2023, about <a href="https://urbanacres.in/volunteers-to-sustain-ahmedabads-3-million-new-trees/" target="_blank" rel="noopener">four in ten died</a>, so plan the watering first.</p>
       <h3>How places are found</h3>
-      <p><b>Newly cleared ground.</b> Rain turns open soil green here. Ground that went green after the 2025 monsoon but stayed bare after 2026 has been dug up or built on. Plots under 0.3 hectares are left out.</p>
+      <p><b>Newly cleared ground.</b> Rain turns open soil green here. Ground that went green after the 2025 monsoon but stayed bare after 2026, and looks clearly lighter in this December's photo, has very likely been dug up or built on. Places under 0.3 hectares are left out.</p>
       <p><b>Closeness score.</b> Half is people within 500 m and half is schools and hospitals, compared with other places of the same kind. School and hospital names come from open map listings and can be out of date. It says who is near, not how much pollution there is.</p>
       <p><b>Tree plots.</b> Open ground with no building, road, water, sports ground or existing trees. Scored on people, May ground heat and tree cover.</p>
       <h3>What it cannot tell you</h3>
@@ -413,7 +419,7 @@ function complaint(s, c, ready) {
 const tracker = (c) => `<div class="box"><h3>Follow-up</h3>
   <div class="two" style="margin-top:8px"><label class="f">Status<select id="status">${STATUS.air.map((t) => `<option${t === c.status ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
   <label class="f">Complaint number<input id="ref" value="${esc(c.ref || '')}" autocomplete="off"></label></div>
-  <p class="sm" style="margin-top:8px">${overdue(c) ? `<b class="due">Reported ${day(c.reported)}. Time to call and quote the number.</b>` : c.reported ? `Reported ${day(c.reported)}. If nothing has changed after ${FOLLOW_UP_DAYS} days, follow up.` : `Set the status to Reported once you send it, and it will show here when a follow-up is due.`}</p></div>`;
+  <p class="sm" style="margin-top:8px">${overdue(c) ? `<b class="due">Reported ${day(c.reported)}${c.chased ? `, last followed up ${day(c.chased)}` : ''}. Time to call and quote the number.</b><button class="btn" id="chased" style="display:block;margin-top:10px">I followed up today</button>` : c.reported ? `Reported ${day(c.reported)}${c.chased ? `, last followed up ${day(c.chased)}` : ''}. If nothing has changed after ${FOLLOW_UP_DAYS} days, follow up.` : `Set the status to Reported once you send it, and it will show here when a follow-up is due.`}</p></div>`;
 /** Two satellite photos of the same spot, a year apart. */
 const photos = {};
 const photo = (n) => (photos[n] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = `data/${n}.webp`; }));
@@ -514,6 +520,8 @@ document.addEventListener('click', async (e) => {
   else if (b.id === 'more') { const at = shown; shown += 30; fillList(); $(`#list li:nth-child(${at + 1}) button`)?.focus({ preventScroll: true }); }
   else if (d.pick) pick(d.pick);
   else if (b.id === 'cancel') pick(null);
+  else if (b.id === 'chased') { follow().chased = new Date().toISOString(); persist(); render(); $('#status').focus({ preventScroll: true }); }
+  else if (b.id === 'movepin') pick(src.kind, `own-${src.id}`);
   else if (b.id === 'follow') {
     const key = keyNow();
     if (cases[key]) { delete cases[key]; persist(); if (src && !src.g) return go('cases'); } else follow();
@@ -536,6 +544,7 @@ function follow() {
   return (cases[key] ??= { type: open ? 'plot' : 'source', id: o.id, kind: o.kind, status: (open ? STATUS.tree : STATUS.air)[0], note: '', seen: [], lat: o.lat, lon: o.lon, title: open ? title(open) : srcTitle(src), added: new Date().toISOString() });
 }
 function showComplaint() { const c = cases[keyNow()]; $('#complaint').innerHTML = complaint(src, c, c && (c.seen.length || c.note.trim())); if (!$('#status')) { $('#tracker').innerHTML = tracker(c); $('#follow').textContent = 'Remove from my cases'; } }
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && picking) pick(null); });
 let tick = 0;
 document.addEventListener('input', (e) => {
   const t = e.target;
@@ -553,8 +562,8 @@ document.addEventListener('change', (e) => {
   if (t.id === 'status') {
     const c = follow();
     c.status = t.value;
-    if (t.value === 'Reported') c.reported = new Date().toISOString();
-    else if (t.value === 'To check') delete c.reported;
+    if (t.value === 'Reported') { c.reported = new Date().toISOString(); delete c.chased; }
+    else if (t.value === 'To check') { delete c.reported; delete c.chased; }
     persist(); again('#status');
   } else if (t.dataset.sign) {
     const c = follow(), i = +t.dataset.sign;
