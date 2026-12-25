@@ -45,8 +45,10 @@ const DASH = `<path class="tail" d="M58 74Q16 74 4 38 0 20 14 24q4 10 14 14l-4-1
   const movies = p('M94 48L222 92 94 128z', '#fff3c440') + r(18, 46, 78, 60, '#fdf6e0') + r(18, 46, 78, 60, 'none', `stroke="${dark}" stroke-width="5"`) + p('M48 62l24 14-24 14z', '#b32639')
     + r(198, 84, 28, 20, '#2a1416') + c(204, 78, 8, '#4a2a2c') + c(219, 76, 10, '#4a2a2c') + l('M212 104l-9 50M212 104l10 50', '#2a1416', 4)
     + [0, 1, 2].map(i => p(`M${40 + i * 48} 154v-22q0-8 8-8h22q8 0 8 8v22z`, i % 2 ? '#f3b43f' : '#e39a2c') + (i % 2 ? c(59 + i * 48, 116, 10, '#2a1416') : '')).join('');
-  const music = r(10, 112, 130, 42, '#2a1416') + r(10, 112, 130, 6, '#5a3034') + [40, 110].map(x => c(x, 104, 21, '#1a0d10') + c(x, 104, 14, '#3a2226') + c(x, 104, 6, x < 60 ? '#e8553d' : '#3f8f9c')).join('') + r(66, 122, 18, 4, '#fdf6e0') + r(72, 118, 5, 12, '#f4ead2') + r(24, 134, 28, 5, '#e8553d') + r(98, 134, 28, 5, '#3f8f9c')
-    + l('M58 82a17 17 0 0 1 34 0', '#2a1416', 5) + r(53, 78, 9, 15, '#b32639') + r(88, 78, 9, 15, '#b32639') + [[20, 74], [126, 66]].map(([x, y]) => c(x, y, 5, '#7a2b14') + l(`M${x + 4} ${y}v-20l9 5`, '#7a2b14', 3)).join('');
+  // A laptop and a two-deck controller, on a table
+  const music = r(48, 58, 54, 34, '#3a3b42') + r(51, 61, 48, 28, '#10131a') + [66, 76].map((y, i) => [...Array(8).keys()].map(j => r(54 + j * 5.6, y - (j % 3) * 1.5, 2.6, 4 + (j % 3) * 3, i ? '#5cc3d4' : '#ff7a5e')).join('')).join('')
+    + p('M18 118l8-26h98l8 26z', '#24242a') + r(18, 118, 114, 6, '#0f0f12') + [[46, '#e8553d'], [104, '#3f8f9c']].map(([x, q]) => `<ellipse cx="${x}" cy="102" rx="17" ry="7.500" fill="#0b0b0d"/><ellipse cx="${x}" cy="101" rx="13" ry="5.500" fill="#4a4a54"/><ellipse cx="${x}" cy="101" rx="5" ry="2.200" fill="${q}"/>` + [0, 1, 2, 3].map(j => r(x - 15 + j * 7.5, 112, 6, 3.5, q)).join('')).join('') + r(70, 96, 3, 10, '#eceef2') + r(77, 99, 3, 10, '#eceef2') + r(67, 112, 16, 2, '#eceef2')
+    + r(10, 124, 130, 7, wood) + r(18, 131, 6, 23, wood) + r(126, 131, 6, 23, wood) + [[24, 74], [122, 66]].map(([x, y]) => c(x, y, 5, '#7a2b14') + l(`M${x + 4} ${y}v-20l9 5`, '#7a2b14', 3)).join('');
   const hr = r(104, 104, 122, 7, wood) + r(110, 111, 6, 43, wood) + r(212, 111, 6, 43, wood) + r(150, 62, 58, 38, '#20403d') + r(154, 66, 50, 30, '#f4ead2') + r(159, 72, 26, 4, '#e8553d') + r(159, 80, 38, 4, '#3f8f9c') + r(159, 88, 18, 4, '#3f8f9c') + r(174, 100, 10, 5, '#20403d')
     + r(116, 90, 22, 14, '#fdf6e0') + r(114, 86, 22, 14, '#f3b43f')
     + r(24, 54, 48, 58, '#b32639') + c(48, 76, 16, '#fdf6e0') + l('M48 76V66M48 76l7 4', '#20403d', 2.5) + r(34, 98, 28, 4, '#20403d') + r(39, 100, 18, 22, '#fdf6e0');
@@ -69,7 +71,6 @@ const DASH = `<path class="tail" d="M58 74Q16 74 4 38 0 20 14 24q4 10 14 14l-4-1
     + r(0, 0, 330, 9, '#cfc8b8') + `<g fill="#7a3f26"><ellipse cx="200" cy="15" rx="22" ry="3.500"/><ellipse cx="247" cy="15" rx="22" ry="3.500"/></g>`
     + `<g transform="translate(94 101) scale(.3)">${TOBY}</g>` + c(142, 160, 5, '#d3e04f')
     + r(150, 146, 62, 6, wood) + r(156, 152, 5, 12, wood) + r(201, 152, 5, 12, wood) + '<g id="mini" transform="translate(156 81) scale(.242)"></g>';
-  const kite = (x, y, s, a, b, t) => `<g transform="translate(${x} ${y}) rotate(18) scale(${s})">${p('M0-30L24 0 0 32-24 0z', a)}${p('M0-30L24 0 0 32z', b)}${l('M-24 0Q0-16 24 0M0-30V32', '#fff9', 1.5)}${p('M0 32l-8 12h16z', b)}</g>${l(t, 'var(--string)', 1.4)}`;
 
   // Concrete cast against boards, so the grain runs across it
   const cast = (x, y, w, h, line = 9) => r(x, y, w, h, con) + [...Array(Math.max(0, Math.ceil(h / line) - 1)).keys()].map(i => r(x, y + (i + 1) * line, w, 1.2, shade)).join('');
@@ -80,20 +81,24 @@ const DASH = `<path class="tail" d="M58 74Q16 74 4 38 0 20 14 24q4 10 14 14l-4-1
   const screens = slats(36, 238, 20) + slats(298, 238, 32) + slats(548, 238, 32) + slats(704, 238, 20) + slats(36, 424, 20) + slats(258, 424, 32) + slats(508, 424, 32) + slats(704, 424, 20);
   let s2 = 5; const rnd2 = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647;
   const hedge = (a, b) => { let s = ''; for (let x = a; x < b; x += 11) s += `<ellipse cx="${x}" cy="${789 - rnd2() * 4}" rx="${9 + rnd2() * 3}" ry="${7 + rnd2() * 4}" fill="${rnd2() > .5 ? '#2f6b3a' : '#3f8748'}"/>`; for (let x = a; x < b; x += 13) s += c(x + rnd2() * 8, 783 + rnd2() * 7, 2.6, rnd2() > .25 ? '#e2403a' : '#f7a8a0'); return s; };
-  // Evening comforts: lanterns up the kite string, a swag of lights, a cat, a cup of chai
+  // Evening comforts: a swag of lights, a cup of coffee
   const on = (t, a, b, c) => (1 - t) ** 2 * a + 2 * t * (1 - t) * b + t * t * c;
-  const lanterns = [.22, .45, .68].map(t => { const x = on(t, 108, 190, 296), y = on(t, 100, 170, 188); return `<circle cx="${x}" cy="${y + 11}" r="19" fill="url(#lamp)"/>${r(x - 6, y + 2, 12, 17, '#ffcf66')}${r(x - 6, y + 2, 12, 3, '#e8553d')}${r(x - 6, y + 16, 12, 3, '#e8553d')}`; }).join('');
   const swags = [...Array(9).keys()].map(i => { const x = 40 + i * 75.5; return l(`M${x} 210Q${x + 38} 238 ${x + 75.5} 210`, dark, 1.5) + [.17, .39, .61, .83].map((t, j) => `<circle class="bulb b${(i + j) % 3}" cx="${x + 75.5 * t}" cy="${on(t, 210, 238, 210) + 3}" r="4" fill="${['#ffe08a', '#ffb56b', '#fff1b8'][(i + j) % 3]}"/>`).join(''); }).join('');
-  const cat = `<g class="cat">${p('M462 204q-4-24 24-24 30 0 30 24z', '#e39a5c')}${p('M478 181l4 9M488 180l2 10M498 181v9', 'none', 'stroke="#b8703a" stroke-width="3"')}${c(468, 193, 11, '#e39a5c')}${p('M458 188l1-11 8 6zM470 182l7-6 2 10z', '#e39a5c')}${l('M462 194q2 2 4 0M470 194q2 2 4 0', dark, 1.6)}</g>${l('M514 202q14 2 12 14', '#e39a5c', 6)}`;
-  const chai = `<g transform="translate(596 750)">${p('M0-13h15l-3 13H3z', '#c9764a')}${r(1, -13, 13, 3, '#7a3b1f')}<g class="steam">${l('M5-17q-4-5 0-9t0-9M11-17q-4-5 0-9t0-9', '#fff9', 2)}</g></g>`;
+  const coffee = `<g transform="translate(590 750) scale(.62)">${MUG(0, 0)}</g>`;
+  // My room, up on the terrace: a hanging lit shelf, two monitors, and someone at the desk after dark
+  const mine = `<g transform="translate(516 128)">${cast(-8, 0, 212, 96)}${r(-20, -8, 236, 12, con)}${r(-20, -8, 236, 3, pale)}${r(-20, 2, 236, 2.5, shade)}
+    ${r(6, 12, 184, 84, '#33424f')}${r(6, 88, 184, 8, dark)}<path d="M134 12v22M180 12v22" stroke="#17171b" stroke-width="1.6"/>${r(130, 34, 54, 3, '#8a5530')}<path d="M131 38h52l6 14h-64z" fill="#ffc46b" opacity=".35"/>${r(131, 37, 52, 1.6, '#ffd98a')}${[12, 15, 11, 14, 12].map((q, i) => r(139 + i * 4.6, 34 - q, 4, q, cols[i])).join('')}${c(170, 29, 4.5, '#d99a4e')}
+    ${r(74, 72, 106, 4, '#8a5530')}${r(78, 76, 4, 13, dark)}${r(172, 76, 4, 13, dark)}${r(86, 48, 34, 21, '#0b0c10')}${r(88, 50, 30, 17, '#3f8f9c')}${r(126, 48, 34, 21, '#0b0c10')}${r(128, 50, 30, 17, '#e39a2c')}${r(101, 69, 4, 3, '#0b0c10')}${r(141, 69, 4, 3, '#0b0c10')}${p('M164 60h13l-1 12h-13z', '#c9ccd4')}
+    <g class="dusk" transform="translate(105 46) scale(.225)">${ME.night.back}</g>${p('M114 76q9-3 18 0l-1 12h-16z', '#24242a')}
+    ${r(6, 12, 14, 76, 'var(--behind)')}${[0, 1].map(i => r(7 + i * 6.4, 12, 4, 76, 'var(--slat)')).join('')}</g>`;
   document.getElementById('house').innerHTML = `<defs><radialGradient id="lamp"><stop stop-color="#ffd98a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>
-    <g class="sun">${c(640, 118, 62, '#fff3b030')}${c(640, 118, 38, '#ffe58a')}</g><g class="dusk">${[[30, 30], [150, 14], [330, 40], [410, 16], [500, 62], [560, 22], [716, 90], [270, 84], [470, 108], [60, 130]].map(([x, y], i) => c(x, y, i % 3 ? 1.6 : 2.4, '#fff3d0')).join('')}</g>
-    ${kite(96, 62, 1, '#e8553d', '#c13d2b', 'M108 100Q190 170 296 188')}${kite(640, 40, .8, '#f3b43f', '#d98f1f', 'M630 72Q560 150 452 188')}${kite(214, 26, .55, '#fdf6e0', '#d98ba0', 'M208 48Q230 140 300 186')}${lanterns}
-    <a href="#astronomy" class="room"><rect class="glow" x="40" y="96" width="680" height="126" fill="#fff3c4"/><rect x="40" y="96" width="680" height="126" fill="#0000"/>
-      ${cast(556, 136, 118, 86)}${r(546, 126, 138, 12, con)}${r(546, 126, 138, 3, pale)}${r(546, 136, 138, 2.5, shade)}${r(596, 158, 60, 64, 'var(--behind)')}${[...Array(9).keys()].map(i => r(597 + i * 6.7, 158, 4.2, 64, 'var(--slat)')).join('')}
+    <g class="sun">${c(140, 70, 58, '#fff3b030')}${c(140, 70, 36, '#ffe58a')}</g><g class="dusk">${[[30, 30], [150, 14], [330, 40], [410, 16], [500, 62], [560, 22], [716, 90], [270, 84], [470, 108], [60, 130]].map(([x, y], i) => c(x, y, i % 3 ? 1.6 : 2.4, '#fff3d0')).join('')}</g>
+    <g class="dusk">${c(150, 62, 24, '#f4ecd4')}${c(160, 55, 22, '#1a3350')}</g>
+    <a href="#astronomy" class="room"><rect class="glow" x="40" y="96" width="452" height="126" fill="#fff3c4"/><rect x="40" y="96" width="452" height="126" fill="#0000"/>
       ${l('M352 158l-24 64M352 158l26 64M352 158v64', '#f4ead2', 5)}<g transform="rotate(-32 352 154)">${r(296, 142, 96, 22, '#f3b43f')}${r(392, 136, 26, 34, '#d98f1f')}${r(282, 147, 16, 12, '#43190f')}</g>
       ${p('M262 222v-34q0-12 13-12t13 12v34z', 'var(--top)')}${c(277, 163, 12, '#c08259')}${p('M263 164q0-17 14-17t13 13q-8 0-13-4-6 6-14 8z', '#17121a')}${r(279, 160, 9, 7, 'none', 'stroke="#17121a" stroke-width="2"')}${l('M279 163h-9', '#17121a', 2)}
       <text x="54" y="188">Astronomy</text></a>
+    <a href="#room" class="room">${mine}<rect class="glow" x="508" y="128" width="212" height="94" fill="#fff3c4"/><text x="546" y="160" class="mine">My room</text></a>
     ${cast(26, 206, 708, 18, 6)}${r(26, 204, 708, 3, pale)}
     ${cast(26, 222, 708, 584, 10)}
     ${room('books', 'Books', 40, 238, 268, 170, '#2d6b54', '#205040', '#8a4a2a', books)}
@@ -106,6 +111,6 @@ const DASH = `<path class="tail" d="M58 74Q16 74 4 38 0 20 14 24q4 10 14 14l-4-1
     ${room('learning', 'Learning', 220, 612, 160, 180, '#e88a55', '#cf6f3c', '#a4532f', learning)}
     ${room('community', 'Community', 392, 612, 328, 180, '#f5c56b', '#e0a94c', '#d9a566', community)}
     ${slab(224)}${slab(410)}${slab(596)}
-    ${screens}${fin(16)}${fin(722)}${swags}${cat}${chai}
+    ${screens}${fin(16)}${fin(722)}${swags}${coffee}
     ${hedge(48, 384)}${hedge(664, 716)}${cast(6, 794, 748, 36, 9)}${r(6, 792, 748, 4, pale)}`;
 }

@@ -23,6 +23,7 @@
       <div class="row"><button class="btn line" id="flip">See it by day</button><button class="btn line" id="rain" aria-pressed="false">Let it rain outside</button></div>
       <div id="porch" role="img" aria-label="Aryan waving hello"><svg id="hi" viewBox="-14 -8 160 352" aria-hidden="true"></svg></div>
     </div>
+    <svg id="car" viewBox="0 0 424 132" aria-hidden="true"></svg>
     <svg id="house" viewBox="0 0 760 830" role="group" aria-label="A cutaway house. Each room links to a part of the page."></svg>
   </div>
   <div class="drops" id="drops" hidden></div>
@@ -81,14 +82,15 @@
       </div>
     </div>
     <div class="device">
-      <div class="pad"><button data-key="ArrowLeft" aria-label="Move left">◀</button><button data-key="ArrowRight" aria-label="Move right">▶</button><button data-key="ArrowDown" aria-label="Down">▼</button></div>
+      <div class="pad cross"><button data-key="ArrowUp" aria-label="Up" class="n"></button><button data-key="ArrowLeft" aria-label="Move left" class="w"></button><button data-key="ArrowRight" aria-label="Move right" class="e"></button><button data-key="ArrowDown" aria-label="Down" class="s"></button><i class="nub"></i></div>
       <div class="screen" id="screen">
         <img src="play/poster.png" alt="A stage of Retro Rush: a red orb on stone blocks in the Forgotten Ruins" width="960" height="540">
         <button class="btn" id="boot">Play it here</button>
       </div>
-      <div class="pad"><button data-key="KeyE" aria-label="Use tool">Tool</button><button data-key="Space" aria-label="Jump" class="jump">Jump</button></div>
-      <div class="keys"><button data-key="Enter">OK</button><button data-key="KeyR">Retry</button><button data-key="Escape">Pause</button></div>
+      <div class="pad shapes"><button data-key="KeyR" aria-label="Triangle, retry" class="n"><svg viewBox="0 0 24 24"><path d="M12 5l8 14H4z" stroke="#5fd3a4"/></svg></button><button data-key="KeyE" aria-label="Square, use tool" class="w"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z" stroke="#ee9ccb"/></svg></button><button data-key="Enter" aria-label="Circle, OK" class="e"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" stroke="#ff7d70"/></svg></button><button data-key="Space" aria-label="Cross, jump" class="s"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#8fb8ff"/></svg></button></div>
+      <div class="keys"><button data-key="Escape">Start: pause</button></div>
     </div>
+    <p class="legend">Cross jumps, square uses a tool, circle is OK and triangle retries. On a keyboard: arrows, Space, E, Enter and R.</p>
     <div class="row"><a class="btn" href="play/">Open full size</a><a class="btn line" href="https://github.com/Aryan2833/retro-rush">Read the code</a></div>
     <ul class="repos" data-room="games"></ul>
   </div>
@@ -178,7 +180,7 @@
       <h2>TV</h2>
       <p>Shows I enjoy watching. Toby got the good spot.</p>
       <p id="nowon" role="status"></p>
-      <div class="row"><button class="btn" id="zap">Change the channel</button></div>
+      <div class="row"><button class="btn" id="zap">Next show</button></div>
     </div>
     <svg id="telly" viewBox="0 0 640 460" aria-hidden="true"></svg>
   </div>
@@ -188,35 +190,55 @@
   <div class="wrap">
     <div class="two top">
       <h2>Music</h2>
-      <p>I've always been into music. For me that means DJing and mixing, mostly afro house and Bolly afro. Here's a record of each, made for this room. Bring them together.</p>
+      <p>I've always been into music. For me that means DJing and mixing, mostly afro house and Bolly afro. Here's a track of each, made for this room. Bring them together.</p>
     </div>
+    <div class="laptop"><p id="mixnote" role="status">Start deck A.</p><div class="waves" aria-hidden="true"><i id="waveA"></i><i id="waveB"></i></div></div>
     <div class="decks">
       <div class="deck" id="deckA">
         <h3>Afro house <small>Deck A</small></h3>
-        <svg class="platter" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
-        <label>Tempo <output id="bpmA">120</output> BPM<input type="range" id="tempoA" min="112" max="130" step="0.5" value="120"></label>
-        <div class="row"><button class="btn" id="playA">Play A</button><button class="btn line" id="bassA" aria-pressed="true">Bass on</button></div>
+        <div class="jog"><svg class="platter" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
+          <label class="slide"><span><output id="bpmA">120</output> BPM</span><input type="range" id="tempoA" min="112" max="130" step="0.5" value="120" aria-label="Tempo of deck A"><span>Tempo</span></label></div>
+        <div class="under"><div class="go"><button class="cue" id="cueA" aria-label="Cue deck A, back to the start">Cue</button><button class="play" id="playA" aria-label="Play A"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M4 3l15 9-15 9zM24 3h5v18h-5zM33 3h5v18h-5z"/></svg></button></div>
+        <div class="hits" role="group" aria-label="Pads on deck A"><button data-pad="A0">Kick</button><button data-pad="A1">Clap</button><button data-pad="A2">Hat</button><button data-pad="A3">Rim</button><button data-pad="A4">Tom</button><button data-pad="A5">Drum</button><button data-pad="A6">Bell</button><button data-pad="A7">Rise</button></div></div>
       </div>
       <div class="mixer">
-        <p id="mixnote" role="status">Start deck A.</p>
-        <button class="btn" id="sync">Sync</button>
+        <button class="btn" id="sync">Beat sync</button>
+        <div class="strip">
+          <div class="ch"><button class="knob" id="bassA" aria-pressed="true" aria-label="Bass on deck A"></button><span>Low</span><input type="range" class="vol" id="volA" min="0" max="100" value="100" aria-label="Volume of deck A"><span>A</span></div>
+          <div class="ch"><button class="knob" id="bassB" aria-pressed="true" aria-label="Bass on deck B"></button><span>Low</span><input type="range" class="vol" id="volB" min="0" max="100" value="100" aria-label="Volume of deck B"><span>B</span></div>
+        </div>
         <label class="fade"><span>A</span><input type="range" id="fader" min="0" max="100" value="0" aria-label="Crossfader, from deck A to deck B"><span>B</span></label>
+        <p class="model">DDJ-FLX4</p>
       </div>
       <div class="deck" id="deckB">
         <h3>Bolly afro <small>Deck B</small></h3>
-        <svg class="platter" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
-        <label>Tempo <output id="bpmB">124</output> BPM<input type="range" id="tempoB" min="112" max="130" step="0.5" value="124"></label>
-        <div class="row"><button class="btn" id="playB">Play B</button><button class="btn line" id="bassB" aria-pressed="true">Bass on</button></div>
+        <div class="jog"><svg class="platter" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
+          <label class="slide"><span><output id="bpmB">124</output> BPM</span><input type="range" id="tempoB" min="112" max="130" step="0.5" value="124" aria-label="Tempo of deck B"><span>Tempo</span></label></div>
+        <div class="under"><div class="go"><button class="cue" id="cueB" aria-label="Cue deck B, back to the start">Cue</button><button class="play" id="playB" aria-label="Play B"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M4 3l15 9-15 9zM24 3h5v18h-5zM33 3h5v18h-5z"/></svg></button></div>
+        <div class="hits" role="group" aria-label="Pads on deck B"><button data-pad="B0">Kick</button><button data-pad="B1">Clap</button><button data-pad="B2">Hat</button><button data-pad="B3">Rim</button><button data-pad="B4">Tom</button><button data-pad="B5">Drum</button><button data-pad="B6">Bell</button><button data-pad="B7">Rise</button></div></div>
       </div>
     </div>
+    <p class="legend">The controller is drawn after the DDJ-FLX4. Turn a low knob to take the bass out, and tap the pads to play over the top.</p>
     <ul class="picks" id="mixes"></ul>
     <ul class="repos" data-room="music"></ul>
   </div>
 </section>
 
 <aside class="stairs">
-  <div class="wrap two"><div class="note"><h3>One more flight, to the terrace</h3><p>This is where an Ahmedabad house ends and the sky starts. Mind the kites.</p></div><svg class="flight" viewBox="0 0 560 210" aria-hidden="true"></svg></div>
+  <div class="wrap two"><div class="note"><h3>One more flight, to the terrace</h3><p>This is where the house ends and the sky starts. My room is up here, next to the telescope. Bring a coffee.</p></div><svg class="flight" viewBox="0 0 560 210" aria-hidden="true"></svg></div>
 </aside>
+
+<section class="room-mine" id="room">
+  <div class="wrap two">
+    <svg id="desk" viewBox="0 0 640 464" role="img" aria-label="A desk with two monitors, a Mac and a coffee, under a hanging shelf with a strip of lights"></svg>
+    <div class="note">
+      <h2>My room</h2>
+      <p class="lede" id="whereami" role="status"></p>
+      <p>Two monitors, a Mac and a coffee, under a hanging shelf with lights.</p>
+      <div class="row"><button class="btn" id="glow">Change the shelf lights</button><button class="btn line" id="flip2"></button></div>
+    </div>
+  </div>
+</section>
 
 <section class="astro" id="astronomy">
   <div class="wrap two">
@@ -252,13 +274,13 @@
     </div>
     <div class="toby">
       <h3>This is Toby</h3>
-      <p id="woof" role="status">He's been with me since 2024, and he loves to fetch.</p>
+      <p id="woof" role="status">He's been with me since 2024, and he loves to fetch. He also loves a good rub, so go ahead and tap him.</p>
       <button class="btn" id="throw">Throw the ball</button>
     </div>
   </div>
   <div id="yard">
     <svg id="me" viewBox="0 -8 160 352" aria-hidden="true"></svg>
-    <div id="dog"><button id="pet" aria-label="Pet Toby"><svg viewBox="26 18 176 198" aria-hidden="true"></svg></button><svg id="dash" viewBox="0 0 264 166" aria-hidden="true"></svg></div>
+    <div id="dog"><button id="pet" aria-label="Give Toby a rub"><svg viewBox="26 18 176 198" aria-hidden="true"></svg></button><svg id="dash" viewBox="0 0 264 166" aria-hidden="true"></svg></div>
     <i id="ball"></i>
   </div>
 </footer>
@@ -267,6 +289,7 @@
 <script src="content.js"></script>
 <script src="scenes.js"></script>
 <script src="me.js"></script>
+<script src="room.js"></script>
 <script src="house.js"></script>
 <script src="site.js"></script>
 </body>

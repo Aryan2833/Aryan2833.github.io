@@ -54,7 +54,12 @@ const ME = (() => {
     return {
       hello: `<g class="wave">${limb('M52 142L24 176', w.arm, 23)}${w.bare ? limb('M23 174L13 126', skin, 14) + limb('M25 176L23 168', w.arm, 23) : limb('M24 176L13 130', w.arm, 22)}<path d="M2 108l-6-15M8 104l-3-19M15 104l3-19M21 110l9-13" stroke="${skin}" stroke-width="6.5" stroke-linecap="round"/>${dot(12, 109, 12, skin)}</g>${legs}${w.behind}${w.body}${pocket}${face}${w.phones}`,
       climb: climb(),
-      kite: climb('<g transform="translate(152 132) rotate(24)"><path d="M0-48L36 0 0 48-36 0z" fill="#e8553d"/><path d="M0-48L36 0 0 48z" fill="#c13d2b"/><path d="M-36 0Q0-22 36 0M0-48V48" fill="none" stroke="#fff9" stroke-width="2.5"/><path d="M0 48l-11 16h22z" fill="#f3b43f"/></g>'),
+      coffee: climb('<g transform="translate(142 170)"><path d="M0-34h28v26q0 6-6 6H6q-6 0-6-6zM28-28h5q8 0 8 8t-8 8h-5" fill="#f4ead2"/><path d="M28-23h4q3 0 3 3t-3 3h-4z" fill="#4a1d14"/><path d="M3-34h22v4H3z" fill="#4a2a18"/><path class="steam" d="M9-42q-6-7 0-13t0-12M19-42q-6-7 0-13t0-12" fill="none" stroke="#fff9" stroke-width="3" stroke-linecap="round"/></g>' + limb('M146 164l12 2', skin, 12)),
+      // At the desk, from behind, headphones on
+      back: limb('M50 142L22 176L46 200', w.arm, 23) + limb('M110 142L138 176L114 200', w.arm, 23) + f('M66 84h28v36H66z', shade) + oval(46, 69, 6, 10, skin) + oval(114, 69, 6, 10, skin)
+        + f('M46 72q-7-19-3-33-4-17 11-27 9-15 34-14 25 1 31 21 5 20-5 53-2 15-16 21-18 6-36 0-14-7-16-21z', hair) + limb('M54 30q9-17 30-20M58 44q14-20 40-18M62 60q16-12 40-10M70 82q12 5 26 0', shine, 2.4)
+        + f('M41 140q2-19 23-23h32q21 4 23 23l-3 92q-36 8-72 0z', w.top) + f('M52 122q28-18 56 0 4 30-28 36-32-6-28-36z', w.far) + f('M62 124q18-10 36 0 0 18-18 22-18-4-18-22z', w.arm)
+        + limb('M42 62Q42-10 80-10T118 62', '#2a1d24', 6) + '<rect x="33" y="54" width="15" height="32" rx="7" fill="#e8553d"/><rect x="112" y="54" width="15" height="32" rx="7" fill="#e8553d"/>',
       // The throwing arm turns at the shoulder
       yard: `${legs}${lower('M39 186L45 212')}${limb('M52 142L38 184', w.arm, 23)}${dot(46, 221, 10, skin)}${w.behind}${w.body}${face}${w.phones}<g class="arm">${lower('M121 186L117 212')}${dot(117, 221, 10, skin)}${limb('M108 142L122 184', w.arm, 23)}</g>`,
       // Beside Toby in the Community garden

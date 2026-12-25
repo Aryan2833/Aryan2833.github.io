@@ -268,21 +268,22 @@ const SHOW = {
     + frame(176, 128, 104, 66, '#b9d08f', [[22, 24, '#e8bd94', '#5a5f78'], [50, 26, '#c98a5a', '#c13d2b'], [80, 16, '#c98a5a', '#3f8f9c']])
     + '<path fill="#8a5a3a" d="M30 172h104v10H30zM38 182h8v16h-8zM118 182h8v16h-8z"/><path fill="#3f8f9c" d="M68 150h20l-3 22H71z"/><path d="M78 150q-14-10-10-20 12 4 10 20 0-18 14-22 2 14-14 22" fill="#6fa35a"/>',
 };
-$('telly').innerHTML = `<ellipse cx="320" cy="426" rx="310" ry="30" fill="#8a4a5a"/><ellipse cx="320" cy="426" rx="250" ry="21" fill="none" stroke="#f3b43f" stroke-width="3"/>
-  <circle cx="588" cy="120" r="110" fill="url(#lamp)"/><path d="M588 130v282" stroke="#2a1416" stroke-width="6"/><path d="M562 412h52v9h-52z" fill="#2a1416"/><path d="M568 84h40l20 52h-80z" fill="#ffd98a"/>
-  <path d="M356 108L300 40M356 108L420 48" stroke="#c9b79a" stroke-width="5" stroke-linecap="round"/><path d="M180 340h360v18H180zM204 358h16v50h-16zM500 358h16v50h-16z" fill="#6b2f1f"/>
-  <rect x="190" y="106" width="340" height="222" rx="24" fill="#a4532f"/><rect x="202" y="118" width="316" height="198" rx="16" fill="#7a3b1f"/><path d="M214 328h26v12h-26zM480 328h26v12h-26z" fill="#2a1416"/>
-  <rect x="212" y="130" width="246" height="174" rx="18" fill="#14181f"/><svg id="channel" x="219" y="137" width="232" height="160" viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice"></svg><path d="M226 144h62l-36 146h-26z" fill="#fff" opacity=".07"/>
-  <g id="knob"><circle cx="488" cy="160" r="17" fill="#e8c98a"/><path d="M488 160v-15" stroke="#43190f" stroke-width="4"/></g><circle cx="488" cy="203" r="11" fill="#e8c98a"/><path d="M474 232h28M474 246h28M474 260h28M474 274h28M474 288h28" stroke="#43190f" stroke-width="4"/>
+$('telly').innerHTML = `<ellipse cx="320" cy="430" rx="310" ry="28" fill="#8a4a5a"/><ellipse cx="320" cy="430" rx="250" ry="19" fill="none" stroke="#f3b43f" stroke-width="3"/>
+  <circle cx="60" cy="110" r="110" fill="url(#lamp)"/><path d="M60 120v296" stroke="#2a1416" stroke-width="5"/><path d="M34 414h52v8H34z" fill="#2a1416"/><path d="M42 78h36l20 50H22z" fill="#ffd98a"/>
+  <rect id="ambi" x="138" y="22" width="464" height="282" rx="60" opacity=".34"/><rect x="154" y="38" width="432" height="250" rx="24" fill="#ffffff14"/>
+  <rect x="166" y="48" width="408" height="232" rx="7" fill="#08080a"/><svg id="channel" x="171" y="53" width="398" height="220" viewBox="0 0 320 177" preserveAspectRatio="xMidYMid slice"></svg><path d="M171 53h120l-70 220h-50z" fill="#fff" opacity=".05"/><circle cx="566" cy="276.500" r="1.6" fill="#ff5a4a"/>
+  <rect x="272" y="308" width="200" height="14" rx="7" fill="#17171b"/><path d="M282 315h180" stroke="#3a3a42" stroke-width="5" stroke-dasharray="2 3"/>
+  <path d="M130 322h488v12H130z" fill="#c4bdaf"/><path d="M142 334h464v62H142z" fill="#5a2c1c"/>${[...Array(46).keys()].map(i => `<path d="M${144 + i * 10} 334h6v62h-6z" fill="#8f4d2c"/>`).join('')}<path d="M160 396h12v22h-12zM576 396h12v22h-12z" fill="#2a1416"/>
+  <path d="M548 322v-22h26v22z" fill="#e8553d"/><path d="M561 300q-20-8-18-28 16 6 18 28 0-24 20-32 4 22-20 32M561 300q-2-28 2-40" fill="#4f9450" stroke="#2f6b3a" stroke-width="1.5"/>
   <g transform="translate(-14 236) scale(.88)">${TOBY}</g>`;
 let channel = 0, fuzz = 0;
 function tune(k, wait) {
   channel = k; const s = shows[k];
-  $('knob').setAttribute('transform', `rotate(${k * 50} 488 160)`);
+  $('ambi').setAttribute('fill', { atom: '#7fd0c8', frames: '#f3c27a' }[s.art] || '#b9c4e0'); // the wall picks up the screen's colour
   $('nowon').innerHTML = `<b>${esc(s.title)}</b>${esc([s.by, s.why].filter(Boolean).join('. '))}`;
   clearTimeout(fuzz);
-  if (wait) $('channel').innerHTML = '<path fill="#8d929c" d="M0 0h320v220H0z"/>' + [...Array(150)].map(() => `<path fill="${Math.random() < .5 ? '#e6e8ec' : '#3a3f48'}" d="M${Math.random() * 310 | 0} ${Math.random() * 215 | 0}h${8 + Math.random() * 26 | 0}v5h-20z"/>`).join('');
-  fuzz = setTimeout(() => { $('channel').innerHTML = SHOW[s.art] || ''; }, wait);
+  if (wait) $('channel').innerHTML = '<path fill="#0d0f14" d="M0-30h320v240H0z"/><path d="M120 92h80" stroke="#3a3f4a" stroke-width="4" stroke-linecap="round"/><path d="M120 92h46" stroke="#e8553d" stroke-width="4" stroke-linecap="round"/>';
+  fuzz = setTimeout(() => { $('channel').innerHTML = `<g transform="translate(0 -21)">${SHOW[s.art] || ''}</g>`; }, wait);
 }
 const zap = () => tune((channel + 1) % shows.length, calm ? 0 : 280);
 if (shows.length) { tune(0, 0); $('zap').addEventListener('click', zap); $('telly').addEventListener('click', zap); } else $('tv').hidden = true;
@@ -306,8 +307,9 @@ let ac = null, noise = null, pump = 0, spin = 0;
 const decks = {};
 for (const [d, k] of Object.entries(BEATS)) {
   decks[d] = { ...k, on: false, step: 0, next: 0, low: true, turn: 0 };
-  $('deck' + d).querySelector('.platter').innerHTML = `<rect x="-108" y="-108" width="216" height="216" rx="14" fill="#4a2a2f"/><circle r="96" fill="#8f7c72"/><g class="disc"><circle r="92" fill="#140a0c"/>${[80, 70, 60, 50, 41].map(q => `<circle r="${q}" fill="none" stroke="#33201f" stroke-width="2"/>`).join('')}<path d="M0-90A90 90 0 0 1 52-73L20-29A35 35 0 0 0 0-35zM0 90A90 90 0 0 1-52 73L-20 29A35 35 0 0 0 0 35z" fill="#ffffff1c"/><circle r="32" fill="${k.tint}"/><rect x="-3" y="-30" width="6" height="16" fill="#fdf6e0"/><circle r="4" fill="#fdf6e0"/></g><circle cx="88" cy="-88" r="13" fill="#c9b79a"/><path class="arm" d="M88-88L80 10 58 40" fill="none" stroke="#e9dcc0" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>`;
+  $('deck' + d).querySelector('.platter').innerHTML = `<circle r="107" fill="#08080a"/><circle r="100" fill="none" stroke="#4a4a54" stroke-width="9" stroke-dasharray="3 2.500"/><circle r="93" fill="#0d0d10"/><g class="disc"><circle r="88" fill="#26262c"/><path d="M0-88A88 88 0 0 1 62-62L0 0zM0 88A88 88 0 0 1-62 62L0 0z" fill="#ffffff12"/>${[74, 60].map(q => `<circle r="${q}" fill="none" stroke="#1a1a1f" stroke-width="2"/>`).join('')}<circle r="44" fill="#0d0d10"/><circle r="38" fill="none" stroke="${k.tint}" stroke-width="7"/><path d="M0-84v32" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle r="5" fill="#fff"/></g>`;
 }
+const hand = {}; // the pads skip the faders, so a tap is always heard
 const { A: dA, B: dB } = decks, len = d => 15 / d.bpm; // a step is a sixteenth note
 function wake() {
   if (ac) return ac.resume();
@@ -316,12 +318,13 @@ function wake() {
   const v = noise.getChannelData(0); for (let i = 0; i < v.length; i++) v[i] = Math.random() * 2 - 1;
   const out = ac.createDynamicsCompressor(); out.connect(ac.destination);
   for (const d of [dA, dB]) { d.cut = ac.createBiquadFilter(); d.cut.type = 'highpass'; d.vol = ac.createGain(); d.cut.connect(d.vol).connect(out); }
+  hand.cut = ac.createGain(); hand.cut.gain.value = .8; hand.cut.connect(out);
   levels();
 }
 function levels() {
   if (!ac) return;
-  const x = $('fader').value / 100, set = (p, v) => p.setTargetAtTime(v, ac.currentTime, .015);
-  set(dA.vol.gain, Math.cos(x * Math.PI / 2) * .8); set(dB.vol.gain, Math.sin(x * Math.PI / 2) * .8);
+  const x = $('fader').value / 100, up = k => $('vol' + k).value / 100, set = (p, v) => p.setTargetAtTime(v, ac.currentTime, .015);
+  set(dA.vol.gain, Math.cos(x * Math.PI / 2) * .8 * up('A')); set(dB.vol.gain, Math.sin(x * Math.PI / 2) * .8 * up('B'));
   for (const d of [dA, dB]) set(d.cut.frequency, d.low ? 20 : 320);
 }
 function voice(d, t, long, peak, make) {
@@ -362,14 +365,15 @@ function advise() {
   if (!dA.on && !dB.on) s = 'Start deck A.';
   else if (!dA.on || !dB.on) s = dA.on ? 'Good. Now start deck B.' : 'Good. Now start deck A.';
   else if (gap) s = `Deck B is ${Math.abs(gap)} BPM ${gap > 0 ? 'faster' : 'slower'}. Match the tempos, or press Sync.`;
-  else if (Math.abs(drift()) > .04) s = 'Same tempo, but the beats are apart. Drag a record to nudge it, or press Sync.';
-  else s = x < 10 || x > 90 ? 'Locked. Now slide the crossfader across.' : "That's a mix. Try swapping the bass from one deck to the other.";
+  else if (Math.abs(drift()) > .04) s = 'Same tempo, but the beats are apart. Drag a jog wheel to nudge it, or press Sync.';
+  else s = x < 10 || x > 90 ? 'Locked. Now slide the crossfader across.' : "That's a mix. Try turning the low knob down on one deck.";
   if (s !== said) $('mixnote').textContent = said = s;
 }
 function whirl(t) {
   for (const [k, d] of Object.entries(decks)) {
     if (d.on && !calm) d.turn += Math.min(60, t - spin) * d.bpm * .0017;
     $('deck' + k).querySelector('.disc').setAttribute('transform', `rotate(${(d.turn % 360).toFixed(1)})`);
+    if (d.on) $('wave' + k).style.backgroundPositionX = `calc(50% - ${((d.step - (d.next - ac.currentTime) / len(d)) / 4 % 1 * 60 + 2).toFixed(1)}px)`;
   }
   spin = t; advise();
   if (dA.on || dB.on) requestAnimationFrame(whirl);
@@ -377,7 +381,7 @@ function whirl(t) {
 function play(k, on) {
   const d = decks[k], idle = !dA.on && !dB.on;
   if (d.on === on) return;
-  d.on = on; $('play' + k).textContent = `${on ? 'Stop' : 'Play'} ${k}`; $('play' + k).classList.toggle('on', on);
+  d.on = on; $('play' + k).setAttribute('aria-label', `${on ? 'Stop' : 'Play'} ${k}`); $('wave' + k).classList.toggle('live', on); $('play' + k).classList.toggle('on', on);
   if (on) {
     wake(); d.step = 0; d.next = ac.currentTime + .06; schedule();
     if (idle) { clearInterval(pump); pump = setInterval(schedule, 25); spin = performance.now(); requestAnimationFrame(whirl); }
@@ -389,16 +393,34 @@ for (const k of ['A', 'B']) {
   const d = decks[k];
   $('play' + k).addEventListener('click', () => play(k, !d.on));
   $('tempo' + k).addEventListener('input', e => tempo(k, e.target.value));
-  $('bass' + k).addEventListener('click', e => { d.low = !d.low; e.target.textContent = d.low ? 'Bass on' : 'Bass off'; e.target.setAttribute('aria-pressed', d.low); levels(); });
+  $('vol' + k).addEventListener('input', levels);
+  $('cue' + k).addEventListener('click', () => { play(k, false); d.turn = 0; $('deck' + k).querySelector('.disc').removeAttribute('transform'); });
+  $('bass' + k).addEventListener('click', e => { d.low = !d.low; e.target.setAttribute('aria-pressed', d.low); levels(); });
   const disc = $('deck' + k).querySelector('.platter'); let from = null;
   disc.addEventListener('pointerdown', e => { from = e.clientX; disc.setPointerCapture(e.pointerId); });
-  disc.addEventListener('pointermove', e => { // dragging right pushes the record ahead, left holds it back
+  disc.addEventListener('pointermove', e => { // dragging right pushes the track ahead, left holds it back
     if (from === null) return;
     const dx = e.clientX - from; from = e.clientX; d.turn += dx * .6;
     if (d.on) d.next -= dx * .0008; else disc.querySelector('.disc').setAttribute('transform', `rotate(${d.turn % 360})`);
   });
   for (const ev of ['pointerup', 'pointercancel']) disc.addEventListener(ev, () => { from = null; });
 }
+// Performance pads: one-shots played by hand
+const SHOT = [
+  t => sound({ ...hand, kick: [0], clap: [], shaker: 0, rim: [], drum: {}, bass: {}, wood: {}, sitar: {}, drone: [] }, 0, t),
+  t => voice(hand, t, .16, .5, g => [hiss(filt('bandpass', 1500, g))]),
+  t => voice(hand, t, .07, .3, g => [hiss(filt('highpass', 6500, g))]),
+  t => voice(hand, t, .06, .3, g => [osc('triangle', 1650, g), osc('square', 820, g)]),
+  t => voice(hand, t, .3, .5, g => { const o = osc('sine', 150, g); o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(95, t + .2); return [o]; }),
+  t => voice(hand, t, .22, .5, g => { const o = osc('sine', 330, g); o.frequency.setValueAtTime(440, t); o.frequency.exponentialRampToValueAtTime(330, t + .035); return [o]; }),
+  t => { voice(hand, t, .8, .3, g => [osc('sine', 880, g)]); voice(hand, t, .3, .1, g => [osc('sine', 880 * 2.76, g)]); },
+  t => voice(hand, t, .29, .35, g => { const f = filt('bandpass', 500, g); f.Q.value = 3; f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(6000, t + .28); g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(.03, t); g.gain.exponentialRampToValueAtTime(3, t + .25); g.gain.linearRampToValueAtTime(0, t + .29); return [hiss(f)]; }),
+];
+document.querySelectorAll('[data-pad]').forEach(b => {
+  const hit = () => { wake(); SHOT[+b.dataset.pad[1]](ac.currentTime + .005); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 110); };
+  b.addEventListener('pointerdown', hit); // on the way down, so it lands on the beat
+  b.addEventListener('click', e => { if (!e.detail) hit(); }); // keyboard
+});
 $('fader').addEventListener('input', () => { levels(); advise(); });
 $('sync').addEventListener('click', () => { // the quieter deck follows the louder one
   const lead = $('fader').value > 50 ? 'B' : 'A', other = lead === 'A' ? 'B' : 'A';
@@ -411,24 +433,30 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) silen
 
 // ---------- The hour in Ahmedabad, and rain on the roof ----------
 // The house follows the clock there, day from 6 am to 7 pm, until a visitor flips the switch.
-let sunny = null, flipped = null;
+let sunny = null, flipped = null, lit = 0;
+const GLOW = ['#ffc46b', '#ff7a5e', '#b58cff', '#5cc3d4', '#8fd694'];
+const desk = () => { $('desk').innerHTML = ROOM(sunny, GLOW[lit]); };
+$('glow').addEventListener('click', () => { lit = (lit + 1) % GLOW.length; desk(); });
+$('car').innerHTML = CAR;
 function dress(day) {
   if (day === sunny) return;
   sunny = day; document.documentElement.classList.toggle('day', day);
   const me = day ? ME.day : ME.night;
   $('hi').innerHTML = me.hello; $('me').innerHTML = me.yard; $('mini').innerHTML = me.small;
-  document.querySelectorAll('.climber').forEach((g, n) => { g.innerHTML = n === 2 ? me.kite : me.climb; });
+  document.querySelectorAll('.climber').forEach((g, n) => { g.innerHTML = n === 2 ? me.coffee : me.climb; });
   $('porch').setAttribute('aria-label', `Aryan waving hello, in ${day ? 'a shirt, trousers and formal shoes' : 'a hoodie and joggers, headphones around the neck'}`);
-  $('flip').textContent = day ? 'See it at night' : 'See it by day';
+  $('flip').textContent = $('flip2').textContent = day ? 'See it at night' : 'See it by day';
+  $('whereami').textContent = day ? "The chair's empty while the sun's up. Come back after dark." : 'At night, this is where you can usually find me.';
+  desk();
 }
 function hour() {
   const h = +india({ hour: 'numeric', hourCycle: 'h23' }), t = india({ hour: 'numeric', minute: '2-digit' }), day = h >= 6 && h < 19;
   const note = flipped !== null && flipped !== day ? (flipped ? 'In here the sun is out.' : 'In here the lamps are lit.')
-    : h < 5 ? 'The lamps are low.' : h < 11 ? 'First chai of the day.' : h < 16 ? "It's cooler in here." : h < 19 ? 'Chai time.' : 'The lamps are lit.';
+    : h < 5 ? 'The lamps are low.' : h < 11 ? 'First coffee of the day.' : h < 16 ? "It's cooler in here." : h < 19 ? 'Coffee time.' : 'The lamps are lit.';
   $('hour').textContent = `It's ${t} in Ahmedabad. ${note}`;
   dress(flipped ?? day);
 }
-$('flip').addEventListener('click', () => { flipped = !sunny; hour(); });
+for (const id of ['flip', 'flip2']) $(id).addEventListener('click', () => { flipped = !sunny; hour(); });
 hour(); setInterval(hour, 15000);
 let shower = null, fall = 0;
 function rain(on) {
@@ -458,7 +486,7 @@ $('mail').href = `mailto:${CONTENT.email}`; $('mail').textContent = CONTENT.emai
 $('pet').querySelector('svg').innerHTML = TOBY;
 let pets = 0, happy = 0;
 $('pet').addEventListener('click', () => {
-  $('woof').textContent = ++pets === 1 ? 'Good boy, Toby.' : `${pets} pets. Toby could do this all day.`;
+  $('woof').textContent = ++pets === 1 ? 'Good boy, Toby.' : `${pets} rubs. Toby could do this all day.`;
   $('pet').classList.add('happy'); clearTimeout(happy); happy = setTimeout(() => $('pet').classList.remove('happy'), 1600);
   const h = document.createElement('span'); h.className = 'heart'; h.textContent = '\u2665'; h.style.setProperty('--x', `${Math.random() * 90 - 45}px`);
   $('pet').append(h); setTimeout(() => h.remove(), 1300);
