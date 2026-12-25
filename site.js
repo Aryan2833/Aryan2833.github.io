@@ -1,0 +1,518 @@
+{
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+const india = (o, d = new Date()) => new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', ...o }).format(d);
+
+// ---------- Community: clear the haze, plant the riverbank ----------
+const { PX, river, paint } = Scenes;
+function plant(x, y) {
+  if (river.trees.length < 60) river.trees.push([x, y, .8 + Math.random() * .7, Math.random() > .5]);
+  planted();
+}
+function planted() {
+  const n = river.trees.length, k = river.smoking, trees = `${n} tree${n > 1 ? 's' : ''} planted`;
+  $('trees').textContent = (k ? `${k} chimney${k > 1 ? 's are' : ' is'} smoking` : 'The sky is clear') + (n ? `, ${trees}` : '') + (n >= 60 ? '. The bank is full.' : '.');
+  $('report').disabled = !k;
+  paint();
+}
+$('river').addEventListener('click', e => {
+  const b = $('river').getBoundingClientRect(), y = (e.clientY - b.top) / PX;
+  plant((e.clientX - b.left) / PX / river.w, Math.max(.05, Math.min(1, (y - river.by) / (river.h - river.by))));
+});
+$('plant').addEventListener('click', () => plant(.04 + Math.random() * .92, .05 + Math.random() * .9));
+$('report').addEventListener('click', () => { if (river.smoking) river.smoking--; planted(); });
+$('clear').addEventListener('click', () => { river.trees = []; river.smoking = 3; planted(); });
+
+// ---------- Systems: turn the pile into four trays ----------
+const TRAYS = [['Requests', '#e8553d'], ['Approvals', '#f3b43f'], ['Records', '#3f8f9c'], ['Follow-ups', '#6fa35a']];
+let sorted = false;
+const heap = [...Array(24).keys()].map(i => { const r = k => { const v = Math.sin(i * 91.7 + k * 37.3) * 9973; return v - Math.floor(v); }; return [40 + r(1) * 400, 50 + r(2) * 330, r(3) * 90 - 45]; });
+$('papers').innerHTML = TRAYS.map(([n, f], i) => `<g class="tray"><rect x="${i * 142}" y="452" width="132" height="42" rx="6" fill="#fdf6e0"/><rect x="${i * 142}" y="488" width="132" height="8" fill="${f}"/><text x="${i * 142 + 66}" y="479">${n}</text></g>`).join('')
+  + heap.map((_, i) => `<g class="sheet"><rect x="4" y="5" width="92" height="116" fill="#0002"/><rect width="92" height="116" fill="#fdf6e0"/><rect width="92" height="20" fill="${TRAYS[i % 4][1]}"/>${[34, 48, 62, 76].map((y, j) => `<rect x="12" y="${y}" width="${[68, 54, 62, 36][(i + j) % 4]}" height="5" fill="#cdbb95"/>`).join('')}<circle cx="74" cy="98" r="8" fill="none" stroke="${TRAYS[i % 4][1]}" stroke-width="4"/></g>`).join('');
+function arrange() {
+  $('papers').querySelectorAll('.sheet').forEach((s, i) => {
+    const [x, y, a] = sorted ? [(i % 4) * 142 + 20, 20 + Math.floor(i / 4) * 58, 0] : heap[i];
+    s.style.transitionDelay = sorted ? i * 25 + 'ms' : '0ms'; s.style.transform = `translate(${x}px,${y}px) rotate(${a}deg)`;
+  });
+  $('papers').classList.toggle('sorted', sorted);
+  $('sort').textContent = sorted ? 'Mess it up again' : 'Sort it out';
+  $('mess').textContent = sorted ? '24 papers, four trays. Anyone can find anything.' : '24 papers, and nobody knows whose they are.';
+}
+arrange();
+$('sort').addEventListener('click', () => { sorted = !sorted; arrange(); });
+
+// ---------- HR tech: the time clock ----------
+function clock() {
+  const [h, m] = india({ hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).split(':').map(Number);
+  const hand = (a, len, w) => `<path d="M110 92L${110 + Math.sin(a) * len} ${92 - Math.cos(a) * len}" stroke="#2a1416" stroke-width="${w}" stroke-linecap="round"/>`;
+  $('clock').innerHTML = `<path d="M20 34Q20 10 44 10H176Q200 10 200 34V250H20Z" fill="#b32639"/><path d="M20 34Q20 10 44 10H62V250H20Z" fill="#8c1a2b"/>
+    <circle cx="110" cy="92" r="66" fill="#f0b03a"/><circle cx="110" cy="92" r="57" fill="#fdf6e0"/>
+    ${[...Array(12).keys()].map(i => `<rect x="108" y="40" width="4" height="${i % 3 ? 7 : 13}" fill="#2a1416" transform="rotate(${i * 30} 110 92)"/>`).join('')}
+    ${hand((h % 12 + m / 60) * Math.PI / 6, 30, 7)}${hand(m * Math.PI / 30, 44, 4)}<circle cx="110" cy="92" r="6" fill="#b32639"/>
+    <rect x="62" y="180" width="96" height="12" rx="4" fill="#2a1416"/><rect x="74" y="186" width="72" height="50" fill="#fdf6e0"/><rect x="84" y="200" width="52" height="4" fill="#d8c9a4"/><rect x="84" y="212" width="52" height="4" fill="#d8c9a4"/>`;
+}
+clock(); setInterval(clock, 15000);
+let since = null;
+$('punch').addEventListener('click', () => {
+  const now = new Date(), t = india({ hour: 'numeric', minute: '2-digit' }, now), li = document.createElement('li');
+  li.innerHTML = `<span>${since ? 'Out' : 'In'}</span><span>${t}</span>`;
+  $('card').append(li); while ($('card').children.length > 6) $('card').firstChild.remove();
+  if (since) {
+    const s = Math.round((now - since) / 1000), m = Math.floor(s / 60);
+    $('punched').textContent = `Out at ${t}. You put in ${m ? `${m} minute${m > 1 ? 's' : ''}` : `${s} second${s === 1 ? '' : 's'}`}. Good shift.`; since = null;
+  } else { since = now; $('punched').textContent = `You're in at ${t}, Ahmedabad time.`; }
+  $('punch').textContent = since ? 'Punch out' : 'Punch in';
+});
+
+// ---------- Learning: from an empty plot to a finished home ----------
+const LEVELS = ["Zero. It's just some land.", 'Level 1. You know where it begins and ends.', 'Level 2. You can read the papers.', "Level 3. You know what it's worth.", 'Level 4. You can spot the catch.', 'Hero. You could teach someone else.'];
+const bricks = (x, y, w, h) => { let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f4ead2"/><rect x="${x}" y="${y}" width="${w * .22}" height="${h}" fill="#dccba4"/>`; for (let j = 0; j * 26 < h - 14; j++) for (let i = 0; i < 3; i++) s += `<rect x="${x + 14 + ((i * 97 + j * 53) % (w - 44))}" y="${y + 12 + j * 26}" width="20" height="5" fill="#d2be92"/>`; return s; };
+$('plot').innerHTML = `<circle cx="440" cy="96" r="50" fill="#ffd98a"/><path d="M0 330q150-56 300-22t260-20v152H0z" fill="#c9683a"/><path d="M30 356L120 318H470L540 356 500 410H60z" fill="#a4532f"/><path d="M60 410H500v14H60z" fill="#7a3b1f"/>
+  <path d="M86 372q6-14 12 0M150 392q6-14 12 0M420 386q6-14 12 0M330 398q6-14 12 0" fill="none" stroke="#6fa35a" stroke-width="4"/>
+  <g class="st"><path d="M58 402V368M132 332V304M462 332V304M504 402V368" stroke="#fdf6e0" stroke-width="8"/><path d="M58 376L132 312H462L504 376z" fill="none" stroke="#fdf6e0" stroke-width="3" stroke-dasharray="10 7"/></g>
+  <g class="st"><path d="M140 344H440V376H140z" fill="#c9b79a"/><path d="M140 344H440v7H140z" fill="#eadcc0"/></g>
+  <g class="st">${bricks(156, 230, 268, 114)}<rect x="266" y="274" width="48" height="70" fill="#6b2f1f"/><circle cx="305" cy="311" r="4" fill="#f3b43f"/><rect x="184" y="264" width="52" height="42" fill="#2c6f86"/><rect x="344" y="264" width="52" height="42" fill="#2c6f86"/></g>
+  <g class="st"><rect x="144" y="216" width="292" height="16" fill="#b32639"/>${bricks(196, 130, 188, 86)}<rect x="222" y="154" width="42" height="40" fill="#2c6f86"/><rect x="316" y="154" width="42" height="40" fill="#2c6f86"/><path d="M176 132L290 62 404 132z" fill="#b32639"/><path d="M176 132L290 62 262 132z" fill="#8c1a2b"/></g>
+  <g class="st"><g fill="#ffe08a"><rect x="184" y="264" width="52" height="42"/><rect x="344" y="264" width="52" height="42"/><rect x="222" y="154" width="42" height="40"/><rect x="316" y="154" width="42" height="40"/></g><path d="M210 264v42M184 285h52M370 264v42M344 285h52M243 154v40M337 154v40" stroke="#6b2f1f" stroke-width="4"/><rect x="462" y="300" width="11" height="74" fill="#6b3f22"/><circle cx="446" cy="288" r="28" fill="#2f6b3a"/><circle cx="488" cy="284" r="30" fill="#2f6b3a"/><circle cx="466" cy="256" r="32" fill="#3f8748"/><circle cx="478" cy="248" r="16" fill="#6fae52"/><path d="M290 62V22" stroke="#6b2f1f" stroke-width="5"/><path d="M292 22h44l-12 12 12 12h-44z" fill="#f3b43f"/></g>`;
+let level = 0;
+function levelTo(n) {
+  level = n; $('plot').querySelectorAll('.st').forEach((s, i) => s.classList.toggle('on', i < n));
+  $('level').textContent = LEVELS[n]; $('up').disabled = n === 5; $('up').textContent = n === 5 ? 'All the way up' : 'Level up';
+}
+$('up').addEventListener('click', () => level < 5 && levelTo(level + 1));
+$('zero').addEventListener('click', () => levelTo(0));
+
+// ---------- Astronomy: the planets on a date ----------
+// Orbits at J2000 and their change per century (JPL's approximate elements, good from 1800 to 2050):
+// name, a, e, mean longitude, its rate, perihelion, its rate, colour, drawn size
+const PLANETS = [
+  ['Mercury', .38709927, .20563593, 252.2503235, 149472.67411175, 77.45779628, .16047689, '#c9b79a', 6],
+  ['Venus', .72333566, .00677672, 181.9790995, 58517.81538729, 131.60246718, .00268329, '#f4d9a0', 9],
+  ['Earth', 1.00000261, .01671123, 100.46457166, 35999.37244981, 102.93768193, .32327364, '#4fa3c7', 9],
+  ['Mars', 1.52371034, .0933941, -4.55343205, 19140.30268499, -23.94362959, .44441088, '#e8553d', 7],
+  ['Jupiter', 5.202887, .04838624, 34.39644051, 3034.74612775, 14.72847983, .21252668, '#e0a878', 17],
+  ['Saturn', 9.53667594, .05386179, 49.95424423, 1222.49362201, 92.59887831, -.41897216, '#f0cf8a', 14],
+  ['Uranus', 19.18916464, .04725744, 313.23810451, 428.48202785, 170.9542763, .40805281, '#9ad9d6', 11],
+  ['Neptune', 30.06992276, .00859048, -55.12002969, 218.45945325, 44.96476227, -.32241464, '#5a7fe0', 11],
+];
+const rad = Math.PI / 180, cent = ms => (ms / 864e5 + 2440587.5 - 2451545) / 36525, turn = d => ((d % 360) + 360) % 360;
+function planetAt([, a, e, L, dL, w, dw], T) {
+  const peri = w + dw * T, M = turn(L + dL * T - peri) * rad;
+  let E = M; for (let i = 0; i < 8; i++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+  const x = a * (Math.cos(E) - e), y = a * Math.sqrt(1 - e * e) * Math.sin(E);
+  return { lon: turn(Math.atan2(y, x) / rad + peri), r: Math.hypot(x, y) };
+}
+// Main terms of the moon's motion (Meeus)
+function moonLon(T) {
+  const s = d => Math.sin(d * rad), D = 297.8501921 + 445267.1114034 * T, M = 357.5291092 + 35999.0502909 * T, m = 134.9633964 + 477198.8675055 * T, F = 93.272095 + 483202.0175233 * T;
+  return 218.3164477 + 481267.88123421 * T + 6.288774 * s(m) + 1.274027 * s(2 * D - m) + .658314 * s(2 * D) + .213618 * s(2 * m) - .185116 * s(M) - .114332 * s(2 * F)
+    + .058793 * s(2 * D - 2 * m) + .057066 * s(2 * D - M - m) + .053322 * s(2 * D + m) + .045758 * s(2 * D - M) - .040923 * s(M - m) - .03472 * s(D) - .030383 * s(M + m);
+}
+function skyOn(ms) {
+  const T = cent(ms), at = PLANETS.map(p => planetAt(p, T)), xy = q => [q.r * Math.cos(q.lon * rad), q.r * Math.sin(q.lon * rad)], home = xy(at[2]);
+  const away = at.map((q, i) => { const [x, y] = xy(q); return [PLANETS[i][0], Math.hypot(x - home[0], y - home[1])]; });
+  const elong = turn(moonLon(T) - (at[2].lon + 180 + 1.397 * T));
+  return { at, away, elong, lit: (1 - Math.cos(elong * rad)) / 2 };
+}
+const ORBIT = [50, 76, 104, 132, 164, 196, 222, 246];
+$('orrery').innerHTML = [...Array(70).keys()].map(i => { const a = i * 2.4, q = 40 + (i * 53) % 215; return `<circle cx="${Math.cos(a) * q}" cy="${Math.sin(a) * q}" r="${i % 5 ? .9 : 1.6}" fill="#f4ecd4" opacity=".6"/>`; }).join('')
+  + ORBIT.map(q => `<circle r="${q}" fill="none" stroke="#3a5488" stroke-width="1.5"/>`).join('')
+  + '<circle r="38" fill="#f0b03a" opacity=".18"/><circle r="26" fill="#f0b03a"/><circle r="19" fill="#ffd87a"/>'
+  + PLANETS.map(([n, , , , , , , f, q]) => `<g class="planet"><g class="ball"><circle r="${q}" fill="${f}"/>${n === 'Jupiter' ? `<path d="M-16-5H16M-16 5H16" stroke="#b8744a" stroke-width="3"/>` : n === 'Earth' ? '<path d="M-6-5q5-3 7 1t-3 4zM1 2q5-1 5 2t-4 3z" fill="#6fae52"/>' : ''}<path d="M0 ${-q}A${q} ${q} 0 0 1 0 ${q}A${q * 1.3} ${q * 1.3} 0 0 0 0 ${-q}" fill="#0004"/>${n === 'Saturn' ? '<ellipse rx="24" ry="6" fill="none" stroke="#d9a866" stroke-width="3"/>' : ''}</g><text y="${q + 15}">${n}</text></g>`).join('');
+const balls = [...$('orrery').querySelectorAll('.planet')];
+let shown = Date.now(), live = true, running = 0;
+function draw() {
+  const { at, away, elong, lit } = skyOn(shown), today = live && !running;
+  at.forEach((q, i) => {
+    const a = q.lon * rad; // counter-clockwise, as seen from the north
+    balls[i].setAttribute('transform', `translate(${(Math.cos(a) * ORBIT[i]).toFixed(1)} ${(-Math.sin(a) * ORBIT[i]).toFixed(1)})`);
+    balls[i].firstChild.setAttribute('transform', `rotate(${(-q.lon).toFixed(1)})`); // night side faces away from the sun
+  });
+  // Two planets close together: lift the second name above its planet
+  const tags = balls.map(b => b.querySelector('text')), boxes = [];
+  tags.forEach(t => { t.dataset.y ??= t.getAttribute('y'); t.setAttribute('y', t.dataset.y); });
+  if (!running) tags.forEach(t => {
+    const hit = () => { const m = t.getBoundingClientRect(); return boxes.some(o => m.left < o.right && m.right > o.left && m.top + 3 < o.bottom && m.bottom - 3 > o.top); };
+    if (hit()) { t.setAttribute('y', 8 - t.dataset.y); }
+    boxes.push(t.getBoundingClientRect());
+  });
+  $('when').textContent = (today ? 'Today, ' : '') + india({ day: 'numeric', month: 'long', year: 'numeric' }, new Date(shown));
+  const names = ['New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
+  const k = elong < 8 || elong > 352 ? 0 : elong < 82 ? 1 : elong < 98 ? 2 : elong < 172 ? 3 : elong < 188 ? 4 : elong < 262 ? 5 : elong < 278 ? 6 : 7;
+  const [near, au] = away.filter(x => x[0] !== 'Earth').sort((p, q) => p[1] - q[1])[0];
+  $('facts').textContent = `${names[k]}, ${Math.round(lit * 100)}% lit. The nearest planet to Earth is ${near}, about ${Math.round(au * 149.6)} million km away.`;
+  const w = 44 * Math.cos(elong * rad), wax = elong < 180; // the lit limb is on the right while waxing
+  $('phase').innerHTML = `<circle r="44" fill="#2c4069"/><path d="M0-44A44 44 0 0 ${wax ? 1 : 0} 0 44A${Math.abs(w).toFixed(1)} 44 0 0 ${(w > 0) === wax ? 0 : 1} 0-44" fill="#fdf6e0"/>`;
+}
+function halt() { cancelAnimationFrame(running); running = 0; $('run').textContent = 'Run time'; }
+draw(); setInterval(() => { if (live && !running) { shown = Date.now(); draw(); } }, 6e5);
+$('birth').addEventListener('submit', e => {
+  e.preventDefault(); const t = Date.parse(`${$('bdate').value}T12:00:00+05:30`);
+  if (!isNaN(t)) { halt(); live = false; shown = t; draw(); }
+});
+$('run').addEventListener('click', () => {
+  if (running) { halt(); return draw(); }
+  live = false; $('run').textContent = 'Stop'; let last = performance.now();
+  const go = t => {
+    shown += Math.min(60, t - last) / 1000 * 30 * 864e5; last = t; // a month each second
+    if (cent(shown) > .51) shown = Date.UTC(1900, 0, 1);
+    draw(); running = requestAnimationFrame(go);
+  };
+  running = requestAnimationFrame(go);
+});
+// Stop the planets once they're off screen
+const away = new IntersectionObserver(([e]) => { if (!e.isIntersecting && running) { halt(); draw(); } });
+away.observe($('orrery'));
+$('now').addEventListener('click', () => { halt(); live = true; shown = Date.now(); draw(); });
+
+// ---------- Games: Retro Rush in the handheld ----------
+let game = null;
+function boot() {
+  if (game) return;
+  game = Object.assign(document.createElement('iframe'), { src: 'play/index.html', title: 'Retro Rush' });
+  game.addEventListener('load', () => game.focus());
+  $('screen').replaceChildren(game);
+}
+$('boot').addEventListener('click', boot);
+document.querySelectorAll('[data-key]').forEach(b => {
+  const send = type => game?.contentWindow.postMessage({ type, code: b.dataset.key }, '*');
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); game ? send('keydown') : boot(); });
+  for (const ev of ['pointerup', 'pointercancel']) b.addEventListener(ev, () => send('keyup'));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('keydown', e => { if (/^(Enter| )$/.test(e.key)) { e.preventDefault(); game ? send('keydown') : boot(); } });
+  b.addEventListener('keyup', () => send('keyup'));
+});
+
+// ---------- Privacy: 60 keys, one per platform Phantom is meant to check ----------
+const tints = ['#fdeec0', '#f0b03a', '#dfe7ea', '#e88f6a'];
+$('keys').innerHTML = `<rect x="6" y="10" width="520" height="400" fill="#1f5468"/><rect width="520" height="396" fill="#6b2f1f"/><rect x="14" y="14" width="492" height="368" fill="#c98a4c"/>`
+  + [...Array(60).keys()].map(i => {
+    const x = 45 + (i % 10) * 48, y = 42 + Math.floor(i / 10) * 59, t = tints[(i * 7 + (i >> 2)) % 4], teeth = i % 3;
+    return `<circle cx="${x}" cy="${y - 8}" r="3" fill="#43190f"/><g data-k="${i}"><rect x="${x - 20}" y="${y - 14}" width="40" height="56" fill="#0000"/><circle cx="${x}" cy="${y}" r="8" fill="none" stroke="${t}" stroke-width="5"/><path d="M${x} ${y + 9}v27m0-3h${8 + teeth * 2}m-${8 + teeth * 2}-9h${10 - teeth}" fill="none" stroke="${t}" stroke-width="5"/></g>`;
+  }).join('');
+const hooks = [...$('keys').querySelectorAll('g')];
+function count() { const n = hooks.filter(k => !k.classList.contains('gone')).length; $('left').textContent = n ? `${n} key${n > 1 ? 's' : ''} on the wall.` : 'The wall is empty.'; }
+$('keys').addEventListener('click', e => { const k = e.target.closest('g'); if (k) { k.classList.add('gone'); count(); } });
+$('take').addEventListener('click', () => {
+  const on = hooks.filter(k => !k.classList.contains('gone'));
+  for (let i = 0; i < 6 && on.length; i++) on.splice(Math.random() * on.length | 0, 1)[0].classList.add('gone');
+  count();
+});
+$('hang').addEventListener('click', () => { hooks.forEach(k => k.classList.remove('gone')); count(); });
+
+// ---------- Books, movies, music. Titles live in content.js ----------
+const { books, movies, mixes } = CONTENT;
+const cover = ['#e8553d', '#f3b43f', '#f4ead2', '#5fb0bd', '#d98ba0', '#a5c97b'];
+const blanks = Math.max(0, 34 - books.length * 2), slots = [];
+for (let i = 0, b = 0; i < blanks + books.length; i++) slots.push(b < books.length && (i % 3 === 1 || blanks - (i - b) <= 0) ? b++ : null);
+$('shelf').innerHTML = slots.map((b, i) => {
+  const st = `height:${b === null ? 60 + (i * 37) % 31 : 88 + (i * 37) % 13}%;background:${cover[(i * 5 + (i >> 1)) % 6]}`;
+  return b === null ? `<i style="${st}"></i>` : `<button data-b="${b}" aria-pressed="false" style="${st}" title="${esc(books[b].title)}"><span>${esc(books[b].title)}</span></button>`;
+}).join('');
+// Covers and film stills drawn for this page, not the real artwork
+const COVER = {
+  habits: '<rect width="120" height="170" fill="#f4ead2"/>' + [1, 1, 2, 3, 5, 8].map((n, i) => [...Array(n)].map((_, k) => `<circle cx="${20 + i * 16}" cy="${142 - k * 14}" r="5.5" fill="${['#3f8f9c', '#e8553d', '#f3b43f'][(i + k) % 3]}"/>`).join('')).join('') + '<path d="M12 154h96" stroke="#43190f" stroke-width="4"/>',
+  mountain: '<rect width="120" height="170" fill="#e8a07a"/><circle cx="60" cy="54" r="30" fill="#ffe0a3"/><path d="M-6 150L36 84l18 24 14-20 58 62v22H-6z" fill="#8a5a78"/><path d="M8 170L60 50l52 120z" fill="#4b3a63"/><path d="M60 50l16 37-10-5-7 9-8-8-7 3z" fill="#fdf6e0"/><path d="M60 50v-15" stroke="#2a1416" stroke-width="2.5"/><path d="M61 35l14 4-14 5z" fill="#e8553d"/>',
+  creative: '<rect width="120" height="170" fill="#2f3b4c"/><path d="M60 120C20 116 14 70 40 56s52 4 44 28-38 18-36 0 24-16 22-4" fill="none" stroke="#f3b43f" stroke-width="5" stroke-linecap="round"/><path d="M60 120l-8 10 3 28h10l3-28z" fill="#e8553d"/><path d="M52 130l8-10 8 10z" fill="#fdf6e0"/><path d="M92 34v14M85 41h14M24 32v10M19 37h10M98 104v10M93 109h10" stroke="#fdf6e0" stroke-width="3" stroke-linecap="round"/>',
+  alchemist: '<rect width="120" height="170" fill="#e39a3c"/><circle cx="84" cy="44" r="20" fill="#fff1b8"/><path d="M0 104l38-42 34 42zM52 104l30-30 38 34v6H52z" fill="#a4532f"/><path d="M38 62l34 42H46zM82 74l38 34H88z" fill="#c9764a"/><path d="M0 104q30-10 62 2t58-2v66H0z" fill="#f3c56b"/><path d="M0 134q40-16 120 6v30H0z" fill="#d98a3a"/><path d="M58 128v-14q0-6 5-6t5 6v14z" fill="#43190f"/><circle cx="63" cy="104" r="4" fill="#43190f"/><path d="M70 128V104" stroke="#43190f" stroke-width="2"/>',
+  giver: '<rect width="120" height="170" fill="#2c6f86"/><circle cx="60" cy="66" r="42" fill="#ffd98a" opacity=".35"/><rect x="38" y="50" width="44" height="36" fill="#e8553d"/><path d="M34 42h52v11H34z" fill="#f3b43f"/><path d="M56 42h8v44h-8z" fill="#fdf6e0"/><path d="M60 42q-20-4-14-14t14 14q8-24 14-14t-14 14" fill="none" stroke="#fdf6e0" stroke-width="5"/><path d="M14 122q16-20 34-14h26q8 0 8 7t-8 7H58h20l22-14q8-4 11 2t-3 11l-28 24H42l-14 8-14-10z" fill="#c98a5a"/>',
+};
+const FILM = { hole: '<svg viewBox="0 0 840 430" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M60 60h3M180 30h2M260 90h3M700 50h3M780 130h2M110 210h2M640 30h2M740 250h3M50 300h2M560 60h2M330 40h2" stroke="#fff" stroke-width="3"/><circle cx="420" cy="150" r="108" fill="#ffb45a" opacity=".22"/><circle cx="420" cy="150" r="92" fill="#ffcf8a"/><circle cx="420" cy="150" r="80" fill="#e8843a"/><circle cx="420" cy="150" r="70" fill="#05060a"/><path d="M130 158q290-40 580 0-290 34-580 0z" fill="#ffcf8a"/><path d="M200 157q220-20 440 0-220 16-440 0z" fill="#fff3d0"/></svg>' };
+$('booknote').textContent = books.length ? `${books.length} favourites on the shelf so far. Pull one out.` : 'Titles are on their way.';
+const next = CONTENT.next || [];
+$('next').hidden = !next.length;
+$('pile').innerHTML = next.map((k, i) => `<li style="background:${cover[(i * 2 + 1) % 6]};width:${[86, 78, 96, 72, 90][i % 5]}%;margin-left:${[4, 10, 0, 16, 6][i % 5]}%"><b>${esc(k.title)}</b> <span>${esc(k.by)}</span></li>`).join('');
+// Stairs between floors, with Toby leading the way
+document.querySelectorAll('.flight').forEach(s => {
+  const step = i => [20 + i * 66, 196 - i * 22];
+  s.innerHTML = `<circle cx="500" cy="40" r="120" fill="url(#lamp)"/><path d="M20 210V196${[...Array(8).keys()].map(i => { const [x, y] = step(i); return `H${x}V${y}`; }).join('')}H3000V210z" fill="#a4532f"/>`
+    + [...Array(8).keys()].map(i => { const [x, y] = step(i); return `<path d="M${x - 5} ${y}h${i === 7 ? 2600 : 71}v7h-${i === 7 ? 2600 : 71}z" fill="#d98f4f"/>`; }).join('')
+    + `<g transform="translate(214 74) rotate(-18) scale(.46)">${DASH}</g>`;
+});
+const pull = b => {
+  $('shelf').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const k = books[b.dataset.b];
+  $('cover').innerHTML = COVER[k.art] || ''; $('booknote').innerHTML = `<b>${esc(k.title)}</b>${esc([k.by, k.about, k.why].filter(Boolean).map(x => x.replace(/\.$/, '')).join('. ') + '.')}`;
+};
+$('shelf').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pull(b); });
+if (books.length) pull($('shelf').querySelector('button')); // one is always out, so visitors see what's here
+let reel = -1, roll = 0;
+function still(svg = '') { $('film').querySelector('svg')?.remove(); $('film').classList.toggle('art', !!svg); $('film').insertAdjacentHTML('afterbegin', svg); }
+$('dim').addEventListener('click', () => {
+  const show = () => {
+    clearInterval(roll);
+    if (!movies.length) { $('reel').innerHTML = 'Coming soon<small>The film list is on its way.</small>'; return; }
+    const f = movies[reel = (reel + 1) % movies.length];
+    $('dim').textContent = reel === movies.length - 1 ? 'Lights up' : 'Next film';
+    still(FILM[f.art]);
+    $('reel').innerHTML = `${esc(f.title)}<small>${esc([f.by, f.why].filter(Boolean).join('. '))}</small>`;
+  };
+  if ($('movies').classList.contains('dark')) {
+    if (movies.length && reel < movies.length - 1) return show();
+    clearInterval(roll); $('movies').classList.remove('dark'); still(); $('reel').textContent = 'Take a seat'; $('dim').textContent = 'Dim the lights'; reel = -1; return;
+  }
+  $('movies').classList.add('dark'); $('dim').textContent = movies.length ? 'Skip the countdown' : 'Lights up';
+  let n = 3; $('reel').textContent = n;
+  roll = setInterval(() => { if (--n) $('reel').textContent = n; else { clearInterval(roll); show(); } }, 700);
+});
+// The telly: scenes drawn for this page, one per show
+const { shows } = CONTENT;
+const people = (x, y, list) => list.map(([dx, h, skin, shirt]) => `<path d="M${x + dx - 11} ${y}v-${h}q0-9 11-9t11 9v${h}z" fill="${shirt}"/><circle cx="${x + dx}" cy="${y - h - 16}" r="8.5" fill="${skin}"/>`).join('');
+const frame = (x, y, w, h, back, who) => `<path d="M${x + w / 2 - 16} ${y}l16-16 16 16" fill="none" stroke="#8a6a4a" stroke-width="2"/><rect x="${x - 7}" y="${y - 7}" width="${w + 14}" height="${h + 14}" fill="#fff"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${back}"/>${people(x, y + h, who)}`;
+const SHOW = {
+  atom: '<path fill="#9fc3bd" d="M0 0h320v220H0z"/><path fill="#7a5a48" d="M0 192h320v28H0z"/><path fill="#fdfdf8" stroke="#8a8f98" stroke-width="5" d="M34 18h252v112H34z"/><g fill="none" stroke="#3f8f9c" stroke-width="3.5"><ellipse cx="160" cy="72" rx="54" ry="18"/><ellipse cx="160" cy="72" rx="54" ry="18" transform="rotate(60 160 72)"/><ellipse cx="160" cy="72" rx="54" ry="18" transform="rotate(-60 160 72)"/></g><circle cx="160" cy="72" r="8" fill="#e8553d"/><path d="M50 40h38M50 54h26M50 68h34M50 82h20M50 104h40M234 40h36M246 54h24M234 68h30M240 82h30M232 104h38" stroke="#2a1416" stroke-width="3" stroke-linecap="round"/><path fill="#7a3f26" d="M50 146q0-12 12-12h196q12 0 12 12v52H50z"/><path fill="#a65a36" d="M70 162h58v26H70zM131 162h58v26h-58zM192 162h58v26h-58z"/><path fill="#8f4a2c" d="M42 158q0-9 14-9t14 9v44H42zM250 158q0-9 14-9t14 9v44h-28z"/><path fill="#f3b43f" d="M78 140l24-4 4 24-24 4z"/>',
+  frames: '<path fill="#e6d3b3" d="M0 0h320v220H0z"/><path fill="#d3bb93" d="M0 196h320v24H0z"/>'
+    + frame(22, 34, 124, 82, '#8fc3d6', [[18, 32, '#f0c8a0', '#3f6f9c'], [42, 28, '#f0c8a0', '#d98ba0'], [64, 21, '#f0c8a0', '#e8553d'], [84, 17, '#f0c8a0', '#6fa35a'], [104, 12, '#f0c8a0', '#f3b43f']])
+    + frame(180, 24, 114, 74, '#f3c98a', [[26, 27, '#e3b48c', '#7a4a6a'], [56, 13, '#e8c49a', '#fdf6e0'], [86, 29, '#f0c8a0', '#2f6b5a']])
+    + frame(176, 128, 104, 66, '#b9d08f', [[22, 24, '#e8bd94', '#5a5f78'], [50, 26, '#c98a5a', '#c13d2b'], [80, 16, '#c98a5a', '#3f8f9c']])
+    + '<path fill="#8a5a3a" d="M30 172h104v10H30zM38 182h8v16h-8zM118 182h8v16h-8z"/><path fill="#3f8f9c" d="M68 150h20l-3 22H71z"/><path d="M78 150q-14-10-10-20 12 4 10 20 0-18 14-22 2 14-14 22" fill="#6fa35a"/>',
+};
+$('telly').innerHTML = `<ellipse cx="320" cy="426" rx="310" ry="30" fill="#8a4a5a"/><ellipse cx="320" cy="426" rx="250" ry="21" fill="none" stroke="#f3b43f" stroke-width="3"/>
+  <circle cx="588" cy="120" r="110" fill="url(#lamp)"/><path d="M588 130v282" stroke="#2a1416" stroke-width="6"/><path d="M562 412h52v9h-52z" fill="#2a1416"/><path d="M568 84h40l20 52h-80z" fill="#ffd98a"/>
+  <path d="M356 108L300 40M356 108L420 48" stroke="#c9b79a" stroke-width="5" stroke-linecap="round"/><path d="M180 340h360v18H180zM204 358h16v50h-16zM500 358h16v50h-16z" fill="#6b2f1f"/>
+  <rect x="190" y="106" width="340" height="222" rx="24" fill="#a4532f"/><rect x="202" y="118" width="316" height="198" rx="16" fill="#7a3b1f"/><path d="M214 328h26v12h-26zM480 328h26v12h-26z" fill="#2a1416"/>
+  <rect x="212" y="130" width="246" height="174" rx="18" fill="#14181f"/><svg id="channel" x="219" y="137" width="232" height="160" viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice"></svg><path d="M226 144h62l-36 146h-26z" fill="#fff" opacity=".07"/>
+  <g id="knob"><circle cx="488" cy="160" r="17" fill="#e8c98a"/><path d="M488 160v-15" stroke="#43190f" stroke-width="4"/></g><circle cx="488" cy="203" r="11" fill="#e8c98a"/><path d="M474 232h28M474 246h28M474 260h28M474 274h28M474 288h28" stroke="#43190f" stroke-width="4"/>
+  <g transform="translate(-14 236) scale(.88)">${TOBY}</g>`;
+let channel = 0, fuzz = 0;
+function tune(k, wait) {
+  channel = k; const s = shows[k];
+  $('knob').setAttribute('transform', `rotate(${k * 50} 488 160)`);
+  $('nowon').innerHTML = `<b>${esc(s.title)}</b>${esc([s.by, s.why].filter(Boolean).join('. '))}`;
+  clearTimeout(fuzz);
+  if (wait) $('channel').innerHTML = '<path fill="#8d929c" d="M0 0h320v220H0z"/>' + [...Array(150)].map(() => `<path fill="${Math.random() < .5 ? '#e6e8ec' : '#3a3f48'}" d="M${Math.random() * 310 | 0} ${Math.random() * 215 | 0}h${8 + Math.random() * 26 | 0}v5h-20z"/>`).join('');
+  fuzz = setTimeout(() => { $('channel').innerHTML = SHOW[s.art] || ''; }, wait);
+}
+const zap = () => tune((channel + 1) % shows.length, calm ? 0 : 280);
+if (shows.length) { tune(0, 0); $('zap').addEventListener('click', zap); $('telly').addEventListener('click', zap); } else $('tv').hidden = true;
+
+$('mixes').innerHTML = mixes.map(t => `<li>${/^https:/.test(t.url) ? `<a href="${esc(t.url)}"><b>${esc(t.title)}</b></a>` : `<b>${esc(t.title)}</b>`}${esc(t.why || '')}</li>`).join('');
+
+// ---------- Music: two decks, a crossfader and a beat to match ----------
+// Every sound is synthesised. Patterns are 16 steps; notes are semitones from A.
+// 16 steps to a bar; tunes run over two bars. Both records stay in A so they can overlap.
+const BEATS = {
+  A: { bpm: 120, tint: '#e8553d', kick: [0, 4, 8, 12], clap: [], shaker: 1, rim: [3, 6, 10, 13],
+    drum: { 2: 330, 3: 330, 6: 220, 7: 247, 10: 330, 11: 220, 14: 294, 15: 330 },
+    bass: { 0: 0, 3: 0, 6: 3, 10: -5, 14: -2 },
+    wood: { 0: 0, 3: 3, 6: 7, 10: 5, 13: 3, 16: 0, 19: 3, 22: 10, 26: 7, 29: 5 }, sitar: {}, drone: [] },
+  B: { bpm: 124, tint: '#3f8f9c', kick: [0, 4, 8, 12], clap: [4, 12], shaker: .6, rim: [],
+    drum: { 0: 392, 3: 392, 5: 150, 6: 175, 8: 392, 10: 392, 11: 150, 14: 196 },
+    bass: { 0: 0, 6: 0, 8: -4, 14: -2 },
+    wood: {}, sitar: { 0: 12, 2: 13, 3: 12, 6: 10, 8: 8, 11: 7, 16: 10, 18: 12, 19: 10, 22: 8, 24: 7, 27: 5, 28: 7 }, drone: [0, 16] },
+};
+let ac = null, noise = null, pump = 0, spin = 0;
+const decks = {};
+for (const [d, k] of Object.entries(BEATS)) {
+  decks[d] = { ...k, on: false, step: 0, next: 0, low: true, turn: 0 };
+  $('deck' + d).querySelector('.platter').innerHTML = `<rect x="-108" y="-108" width="216" height="216" rx="14" fill="#4a2a2f"/><circle r="96" fill="#8f7c72"/><g class="disc"><circle r="92" fill="#140a0c"/>${[80, 70, 60, 50, 41].map(q => `<circle r="${q}" fill="none" stroke="#33201f" stroke-width="2"/>`).join('')}<path d="M0-90A90 90 0 0 1 52-73L20-29A35 35 0 0 0 0-35zM0 90A90 90 0 0 1-52 73L-20 29A35 35 0 0 0 0 35z" fill="#ffffff1c"/><circle r="32" fill="${k.tint}"/><rect x="-3" y="-30" width="6" height="16" fill="#fdf6e0"/><circle r="4" fill="#fdf6e0"/></g><circle cx="88" cy="-88" r="13" fill="#c9b79a"/><path class="arm" d="M88-88L80 10 58 40" fill="none" stroke="#e9dcc0" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>`;
+}
+const { A: dA, B: dB } = decks, len = d => 15 / d.bpm; // a step is a sixteenth note
+function wake() {
+  if (ac) return ac.resume();
+  ac = new AudioContext();
+  noise = ac.createBuffer(1, ac.sampleRate * .3, ac.sampleRate);
+  const v = noise.getChannelData(0); for (let i = 0; i < v.length; i++) v[i] = Math.random() * 2 - 1;
+  const out = ac.createDynamicsCompressor(); out.connect(ac.destination);
+  for (const d of [dA, dB]) { d.cut = ac.createBiquadFilter(); d.cut.type = 'highpass'; d.vol = ac.createGain(); d.cut.connect(d.vol).connect(out); }
+  levels();
+}
+function levels() {
+  if (!ac) return;
+  const x = $('fader').value / 100, set = (p, v) => p.setTargetAtTime(v, ac.currentTime, .015);
+  set(dA.vol.gain, Math.cos(x * Math.PI / 2) * .8); set(dB.vol.gain, Math.sin(x * Math.PI / 2) * .8);
+  for (const d of [dA, dB]) set(d.cut.frequency, d.low ? 20 : 320);
+}
+function voice(d, t, long, peak, make) {
+  const g = ac.createGain(); g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(.0001, t + long); g.connect(d.cut);
+  for (const s of make(g)) { s.start(t); s.stop(t + long); }
+}
+const osc = (type, f, to) => { const o = ac.createOscillator(); o.type = type; o.frequency.value = f; o.connect(to); return o; };
+const filt = (type, f, to) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.connect(to); return b; };
+const hiss = to => { const n = ac.createBufferSource(); n.buffer = noise; n.connect(to); return n; };
+const note = (s, base) => base * 2 ** (s / 12);
+function sound(d, n, t) {
+  const i = n % 16, bar2 = n % 32;
+  if (d.kick.includes(i)) voice(d, t, .3, .85, g => { const o = osc('sine', 130, g); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(46, t + .1); return [o]; });
+  if (d.clap.includes(i)) voice(d, t, .14, .22, g => [hiss(filt('bandpass', 1500, g))]);
+  voice(d, t, .06, d.shaker * (i % 4 === 2 ? .1 : i % 2 ? .035 : .055), g => [hiss(filt('highpass', 6500, g))]);
+  if (d.rim.includes(i)) voice(d, t, .05, .14, g => [osc('triangle', 1650, g), osc('square', 820, g)]);
+  if (i in d.drum) voice(d, t, .2, .26, g => { const f = d.drum[i], o = osc('sine', f, g); o.frequency.setValueAtTime(f * 1.35, t); o.frequency.exponentialRampToValueAtTime(f, t + .035); return [o]; });
+  if (i in d.bass) voice(d, t, .34, .42, g => [osc('triangle', note(d.bass[i], 55), filt('lowpass', 300, g))]);
+  if (bar2 in d.wood) { const f = note(d.wood[bar2], 440); voice(d, t, .38, .17, g => [osc('sine', f, g)]); voice(d, t, .07, .06, g => [osc('sine', f * 3.9, g)]); }
+  if (bar2 in d.sitar) voice(d, t, .6, .11, g => { // a plucked string that slides up into its note
+    const f = note(d.sitar[bar2], 220), body = filt('bandpass', f * 4, g); body.Q.value = .8;
+    return [-5, 5].map(c => { const o = osc('sawtooth', f, body); o.detune.setValueAtTime(c - 70, t); o.detune.linearRampToValueAtTime(c, t + .06); return o; });
+  });
+  if (d.drone.includes(bar2)) voice(d, t, 2, .05, g => { const f = filt('lowpass', 900, g); return [0, 7].map(x => osc('sawtooth', note(x, 110), f)); });
+}
+function schedule() {
+  for (const d of [dA, dB]) while (d.on && d.next < ac.currentTime + .14) { if (d.next > ac.currentTime - .02) sound(d, d.step, Math.max(d.next, ac.currentTime)); d.next += len(d); d.step++; }
+}
+// How far apart the beats are, in beats, from -0.5 to 0.5
+function drift() {
+  const at = d => (d.step - (d.next - ac.currentTime) / len(d)) / 4, x = at(dB) - at(dA);
+  return x - Math.round(x);
+}
+let said = '';
+function advise() {
+  const x = +$('fader').value, gap = dB.bpm - dA.bpm;
+  let s;
+  if (!dA.on && !dB.on) s = 'Start deck A.';
+  else if (!dA.on || !dB.on) s = dA.on ? 'Good. Now start deck B.' : 'Good. Now start deck A.';
+  else if (gap) s = `Deck B is ${Math.abs(gap)} BPM ${gap > 0 ? 'faster' : 'slower'}. Match the tempos, or press Sync.`;
+  else if (Math.abs(drift()) > .04) s = 'Same tempo, but the beats are apart. Drag a record to nudge it, or press Sync.';
+  else s = x < 10 || x > 90 ? 'Locked. Now slide the crossfader across.' : "That's a mix. Try swapping the bass from one deck to the other.";
+  if (s !== said) $('mixnote').textContent = said = s;
+}
+function whirl(t) {
+  for (const [k, d] of Object.entries(decks)) {
+    if (d.on && !calm) d.turn += Math.min(60, t - spin) * d.bpm * .0017;
+    $('deck' + k).querySelector('.disc').setAttribute('transform', `rotate(${(d.turn % 360).toFixed(1)})`);
+  }
+  spin = t; advise();
+  if (dA.on || dB.on) requestAnimationFrame(whirl);
+}
+function play(k, on) {
+  const d = decks[k], idle = !dA.on && !dB.on;
+  if (d.on === on) return;
+  d.on = on; $('play' + k).textContent = `${on ? 'Stop' : 'Play'} ${k}`; $('play' + k).classList.toggle('on', on);
+  if (on) {
+    wake(); d.step = 0; d.next = ac.currentTime + .06; schedule();
+    if (idle) { clearInterval(pump); pump = setInterval(schedule, 25); spin = performance.now(); requestAnimationFrame(whirl); }
+  } else if (!dA.on && !dB.on) clearInterval(pump);
+  advise();
+}
+function tempo(k, v) { decks[k].bpm = +v; $('tempo' + k).value = v; $('bpm' + k).textContent = v; advise(); }
+for (const k of ['A', 'B']) {
+  const d = decks[k];
+  $('play' + k).addEventListener('click', () => play(k, !d.on));
+  $('tempo' + k).addEventListener('input', e => tempo(k, e.target.value));
+  $('bass' + k).addEventListener('click', e => { d.low = !d.low; e.target.textContent = d.low ? 'Bass on' : 'Bass off'; e.target.setAttribute('aria-pressed', d.low); levels(); });
+  const disc = $('deck' + k).querySelector('.platter'); let from = null;
+  disc.addEventListener('pointerdown', e => { from = e.clientX; disc.setPointerCapture(e.pointerId); });
+  disc.addEventListener('pointermove', e => { // dragging right pushes the record ahead, left holds it back
+    if (from === null) return;
+    const dx = e.clientX - from; from = e.clientX; d.turn += dx * .6;
+    if (d.on) d.next -= dx * .0008; else disc.querySelector('.disc').setAttribute('transform', `rotate(${d.turn % 360})`);
+  });
+  for (const ev of ['pointerup', 'pointercancel']) disc.addEventListener(ev, () => { from = null; });
+}
+$('fader').addEventListener('input', () => { levels(); advise(); });
+$('sync').addEventListener('click', () => { // the quieter deck follows the louder one
+  const lead = $('fader').value > 50 ? 'B' : 'A', other = lead === 'A' ? 'B' : 'A';
+  tempo(other, decks[lead].bpm);
+  if (dA.on && dB.on) { decks[other].step = decks[lead].step; decks[other].next = decks[lead].next; }
+  advise();
+});
+function silence() { play('A', false); play('B', false); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) silence(); });
+
+// ---------- The hour in Ahmedabad, and rain on the roof ----------
+function hour() {
+  const h = +india({ hour: 'numeric', hourCycle: 'h23' }), t = india({ hour: 'numeric', minute: '2-digit' });
+  $('hour').textContent = `It's ${t} in Ahmedabad. ${h < 5 ? 'The lamps are low.' : h < 11 ? 'First chai of the day.' : h < 16 ? "It's cooler in here." : h < 19 ? 'Chai time.' : 'The lamps are lit.'}`;
+}
+hour(); setInterval(hour, 15000);
+let shower = null, fall = 0;
+function rain(on) {
+  $('rain').setAttribute('aria-pressed', on); $('rain').textContent = on ? 'Stop the rain' : 'Let it rain outside';
+  $('drops').hidden = !on; $('dry').hidden = !on;
+  if (on && !shower) {
+    wake();
+    const n = ac.sampleRate * 5, buf = ac.createBuffer(2, n, ac.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { // soft noise with scattered drops; the ends fade into each other so the loop is seamless
+      const v = buf.getChannelData(ch); let low = 0;
+      for (let i = 0; i < n; i++) { low = low * .93 + (Math.random() * 2 - 1) * .07; v[i] = low * 1.1; }
+      for (let k = 0; k < 260; k++) { const at = Math.random() * (n - 900) | 0, f = .05 + Math.random() * .12, q = Math.random() * .16; for (let i = 0; i < 800; i++) v[at + i] += Math.sin(i * f) * q * Math.exp(-i / 130); }
+      const e = ac.sampleRate / 4 | 0; for (let i = 0; i < e; i++) { const m = i / e; v[i] *= m; v[n - 1 - i] *= m; }
+    }
+    shower = [0, 2.5].map(at => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; s.loop = true; g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(.32, ac.currentTime + 1.5); s.connect(g).connect(ac.destination); s.start(0, at); return [s, g]; });
+  } else if (!on && shower) {
+    shower.forEach(([s, g]) => { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, .2); s.stop(ac.currentTime + 1.2); }); shower = null;
+  }
+  clearInterval(fall);
+  if (on && !calm) { let y = 0; fall = setInterval(() => { $('drops').style.backgroundPosition = `${-y * .17}px ${y += 13}px`; }, 40); }
+}
+$('rain').addEventListener('click', () => rain(!shower));
+$('dry').addEventListener('click', () => rain(false));
+
+// ---------- Toby, and how to write ----------
+$('mail').href = `mailto:${CONTENT.email}`; $('mail').textContent = CONTENT.email;
+$('pet').querySelector('svg').innerHTML = TOBY;
+let pets = 0, happy = 0;
+$('pet').addEventListener('click', () => {
+  $('woof').textContent = ++pets === 1 ? 'Good boy, Toby.' : `${pets} pets. Toby could do this all day.`;
+  $('pet').classList.add('happy'); clearTimeout(happy); happy = setTimeout(() => $('pet').classList.remove('happy'), 1600);
+  const h = document.createElement('span'); h.className = 'heart'; h.textContent = '\u2665'; h.style.setProperty('--x', `${Math.random() * 90 - 45}px`);
+  $('pet').append(h); setTimeout(() => h.remove(), 1300);
+});
+
+// Fetch: tap the grass, or the button, and he runs for it
+$('dash').innerHTML = DASH;
+const dog = $('dog'), ball = $('ball');
+let fetched = 0, busy = false;
+const glide = (ms, step) => new Promise(done => {
+  if (calm) { step(1); return done(); }
+  let from; const tick = t => { from ??= t; const k = Math.min(1, (t - from) / ms); step(k); k < 1 ? requestAnimationFrame(tick) : done(); };
+  requestAnimationFrame(tick);
+});
+const put = (x, y = 0) => { ball.style.transform = `translate(${x}px,${-y}px)`; };
+const feet = () => dog.offsetLeft + dog.offsetWidth + 4;
+async function fetchIt(x) {
+  if (busy) return;
+  busy = true;
+  const home = feet(), to = Math.max(home + 40, Math.min($('yard').clientWidth - 40, x)), far = to - home, ms = 350 + far * 2.2;
+  $('woof').textContent = 'Go on, Toby!';
+  await glide(500 + far * .5, k => put(home + far * k, Math.sin(k * Math.PI) * Math.min(190, 60 + far * .3) + (k > .8 ? Math.abs(Math.sin((k - .8) * 31)) * 14 : 0)));
+  dog.classList.add('running');
+  await glide(ms, k => { dog.style.transform = `translateX(${far * k}px)`; });
+  dog.classList.add('carry');
+  await glide(ms, k => { dog.style.transform = `translateX(${far * (1 - k)}px) scaleX(-1)`; });
+  dog.classList.remove('running', 'carry'); dog.style.transform = ''; put(feet());
+  $('woof').textContent = ++fetched === 1 ? 'He brought it back. Again?' : `${fetched} fetches. Again?`;
+  busy = false;
+}
+$('throw').addEventListener('click', () => fetchIt($('yard').clientWidth * (.6 + Math.random() * .4)));
+$('yard').addEventListener('click', e => { if (!e.target.closest('#pet')) fetchIt(e.clientX - $('yard').getBoundingClientRect().left); });
+put(feet()); addEventListener('resize', () => { if (!busy) put(feet()); });
+
+// ---------- Courses open over the house, each at its own #name ----------
+const ART = {
+  build: '<rect width="280" height="150" fill="#8fc9d6"/><path d="M0 128h280v22H0z" fill="#a4532f"/><path d="M60 128V62h96v66z" fill="#f4ead2"/><path d="M60 62h96v8H60zM60 92h96v7H60z" fill="#b9a789"/><path d="M72 74h18v14H72zM100 74h18v14h-18zM72 104h18v14H72zM124 102h18v26h-18z" fill="#2c6f86"/><path d="M206 128V24M176 34h84M206 24l-30 10M206 24l54 10" stroke="#f3b43f" stroke-width="6" fill="none"/><path d="M188 34v34" stroke="#2a1416" stroke-width="2"/><path d="M174 68h28v12h-28z" fill="#b32639"/>',
+  app: '<rect width="280" height="150" fill="#6a2f63"/><path d="M40 30l74-8 10 100-74 8z" fill="#fdf6e0"/><path d="M52 48l50-5M54 64l36-4M56 80l46-5M58 96l28-3" stroke="#d98ba0" stroke-width="5"/><path d="M128 74h30m-10-10l12 10-12 10" stroke="#f3b43f" stroke-width="6" fill="none"/><rect x="176" y="18" width="66" height="116" rx="10" fill="#2a1416"/><rect x="182" y="28" width="54" height="94" fill="#7fd0c4"/><rect x="188" y="36" width="42" height="22" fill="#fdf6e0"/><rect x="188" y="64" width="42" height="14" fill="#e8553d"/><rect x="188" y="84" width="19" height="28" fill="#f3b43f"/><rect x="211" y="84" width="19" height="28" fill="#fdf6e0"/>',
+  sky: '<rect width="280" height="150" fill="#101f3d"/><path d="M30 60h2M70 26h3M120 48h2M250 90h2M160 20h3M100 92h2M36 100h3M200 100h2" stroke="#f4ecd4" stroke-width="3"/><circle cx="196" cy="58" r="30" fill="#f0cf8a"/><path d="M196 28a30 30 0 0 1 0 60 40 40 0 0 0 0-60" fill="#c99a55"/><ellipse cx="196" cy="58" rx="52" ry="12" fill="none" stroke="#d98ba0" stroke-width="6" transform="rotate(-16 196 58)"/><path d="M0 126h280v24H0z" fill="#6b2f1f"/><path d="M74 126l12-34 12 34M86 92v34" stroke="#f4ead2" stroke-width="4" fill="none"/><path d="M58 92l52-30 8 13-52 30z" fill="#f3b43f"/>',
+  chart: '<rect width="280" height="150" fill="#b32639"/><path d="M85 20h110v110H85z" fill="#fdf6e0"/><path d="M85 20h110v110H85zM85 20l110 110M195 20L85 130M140 20l55 55-55 55-55-55z" fill="none" stroke="#b32639" stroke-width="4"/><circle cx="140" cy="50" r="9" fill="#f3b43f"/><circle cx="113" cy="75" r="7" fill="#3f8f9c"/><circle cx="168" cy="106" r="6" fill="#e8553d"/>',
+};
+const courses = CONTENT.courses;
+$('courses').innerHTML = courses.map(c => `<li><a href="learn/${esc(c.id)}/index.html" data-course="${esc(c.id)}"><svg viewBox="0 0 280 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[c.art] || ''}</svg><div><b>${esc(c.title)}</b><span>${esc(c.about)}</span><small>${esc(c.size)}</small></div></a></li>`).join('');
+$('courses').addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); location.hash = a.dataset.course;
+});
+const pages = [...courses.map(c => ({ ...c, room: 'learning', src: `learn/${c.id}/index.html` })), ...CONTENT.tools.map(t => ({ ...t, src: `apps/${t.id}/index.html` }))];
+let from = 'learning';
+function route() {
+  const c = pages.find(x => '#' + x.id === location.hash), box = $('reader');
+  if (c) {
+    from = c.room; silence(); if (!box.open) box.showModal();
+    document.documentElement.classList.add('reading'); $('rtitle').textContent = c.title;
+    $('page').replaceChildren(Object.assign(document.createElement('iframe'), { src: c.src, title: c.title }));
+  } else if (box.open) {
+    box.close(); $('page').replaceChildren(); document.documentElement.classList.remove('reading');
+  }
+}
+const leave = () => { location.hash = from; };
+$('leave').addEventListener('click', leave);
+$('reader').addEventListener('cancel', e => { e.preventDefault(); leave(); });
+addEventListener('hashchange', route); route();
+
+// ---------- New public repos walk into the room their topic names ----------
+fetch(`https://api.github.com/users/${CONTENT.github}/repos?per_page=100&sort=pushed`).then(r => r.ok ? r.json() : []).then(list => {
+  for (const [room, topics] of Object.entries(CONTENT.rooms)) {
+    const mine = list.filter(x => !x.fork && !CONTENT.skip.includes(x.name) && x.topics?.some(t => topics.includes(t)));
+    document.querySelector(`[data-room="${room}"]`).innerHTML = mine.map(x => `<li><a href="https://github.com/${esc(x.full_name)}"><b>${esc(x.name.replace(/[-_]/g, ' '))}</b>${esc(x.description || 'On GitHub')}</a></li>`).join('');
+  }
+}).catch(() => {}); // offline or blocked: the page is complete without it
+}

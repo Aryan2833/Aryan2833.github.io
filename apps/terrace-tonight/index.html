@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terrace tonight</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Yatra+One&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="up">
+  <header class="wrap">
+    <h1>Terrace tonight</h1>
+    <div class="set">
+      <label for="city">Where <select id="city"></select></label>
+      <label for="sky">Your sky <select id="sky"><option value="city">Big city</option><option value="edge">Small town or city edge</option><option value="dark">Village or desert</option></select></label>
+      <div class="date"><button id="prev" aria-label="Previous night">‹</button><label for="date"><span class="sr">Night of</span><input type="date" id="date"></label><button id="next" aria-label="Next night">›</button></div>
+    </div>
+  </header>
+  <section class="wrap answer" aria-live="polite">
+    <h2 id="go"></h2>
+    <div><p id="why"></p><p id="later"></p></div>
+  </section>
+  <div id="view">
+    <canvas id="map" tabindex="0" role="img" aria-label="Sky map"></canvas>
+    <p id="tag" aria-live="polite"></p>
+  </div>
+</div>
+<div class="ctl"><div class="wrap">
+  <div class="time"><label for="t"><span id="now"></span></label><input type="range" id="t" step="5"><div class="ends"><span id="set"></span><span id="mid"></span><span id="rise"></span></div></div>
+  <div class="face" role="group" aria-label="Face"><button data-az="0">North</button><button data-az="90">East</button><button data-az="180">South</button><button data-az="270">West</button><button data-up>Overhead</button></div>
+</div></div>
+<main>
+  <section class="wrap">
+    <div class="head"><h2>Worth going up for</h2><button id="copy" class="btn">Copy plan to send</button></div>
+    <p class="note" id="cloud"></p>
+    <ol id="list"></ol>
+    <button id="more" class="btn"></button>
+  </section>
+  <section class="next"><div class="wrap">
+    <h2>Nights to watch for</h2>
+    <div id="ahead"></div>
+  </div></section>
+  <section class="wrap">
+    <h2>Before you climb</h2>
+    <dl>
+      <div><dt>Give your eyes 20 minutes</dt><dd>They keep getting better in the dark. One look at a bright phone and you start again, so turn the screen right down.</dd></div>
+      <div><dt>Measure with your fist</dt><dd>Hold it out at arm's length. One fist is about 10 degrees of sky. "Three fists up" means three stacked above the horizon.</dd></div>
+      <div><dt>Twinkle test</dt><dd>Stars twinkle and planets mostly don't. A bright, steady light that isn't moving is nearly always a planet.</dd></div>
+      <div><dt>Block the nearest light</dt><dd>Stand so that the water tank or stairwell hides the street lamp. It helps more than any gadget.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer><div class="wrap">
+  <p>Times are Indian Standard Time. Positions are worked out on your device and are good to about a quarter of a degree. How many stars you can see is an estimate from the kind of place you choose, and haze can hide more. The space station and new comets aren't covered. The Moon and planets are drawn larger than life.</p>
+  <p>Stars and constellation lines: d3-celestial by Olaf Frohn. Meteor showers: International Meteor Organization calendar. Cloud: <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>, which is sent only the city's rough position.</p>
+</div></footer>
+<script src="sky.js"></script>
+<script src="stars.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
