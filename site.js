@@ -223,12 +223,12 @@ $('booknote').textContent = books.length ? `${books.length} favourites on the sh
 const next = CONTENT.next || [];
 $('next').hidden = !next.length;
 $('pile').innerHTML = next.map((k, i) => `<li style="background:${cover[(i * 2 + 1) % 6]};width:${[86, 78, 96, 72, 90][i % 5]}%;margin-left:${[4, 10, 0, 16, 6][i % 5]}%"><b>${esc(k.title)}</b> <span>${esc(k.by)}</span></li>`).join('');
-// Stairs between floors, with Toby leading the way
+// Stairs between floors, with Toby leading the way and Aryan behind. dress() draws Aryan, because the clothes change with the hour.
 document.querySelectorAll('.flight').forEach(s => {
   const step = i => [20 + i * 66, 196 - i * 22];
-  s.innerHTML = `<circle cx="500" cy="40" r="120" fill="url(#lamp)"/><path d="M20 210V196${[...Array(8).keys()].map(i => { const [x, y] = step(i); return `H${x}V${y}`; }).join('')}H3000V210z" fill="#a4532f"/>`
-    + [...Array(8).keys()].map(i => { const [x, y] = step(i); return `<path d="M${x - 5} ${y}h${i === 7 ? 2600 : 71}v7h-${i === 7 ? 2600 : 71}z" fill="#d98f4f"/>`; }).join('')
-    + `<g transform="translate(214 74) rotate(-18) scale(.46)">${DASH}</g>`;
+  s.innerHTML = `<circle cx="500" cy="40" r="120" fill="url(#lamp)"/><path d="M20 210V196${[...Array(8).keys()].map(i => { const [x, y] = step(i); return `H${x}V${y}`; }).join('')}H3000V210z" fill="#8b867c"/>`
+    + [...Array(8).keys()].map(i => { const [x, y] = step(i); return `<path d="M${x - 5} ${y}h${i === 7 ? 2600 : 71}v7h-${i === 7 ? 2600 : 71}z" fill="#d3ccbd"/>`; }).join('')
+    + `<g class="climber" transform="translate(98 21) scale(.45)"></g><g transform="translate(224 70) rotate(-18) scale(.46)">${DASH}</g>`;
 });
 const pull = b => {
   $('shelf').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -410,10 +410,25 @@ function silence() { play('A', false); play('B', false); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) silence(); });
 
 // ---------- The hour in Ahmedabad, and rain on the roof ----------
-function hour() {
-  const h = +india({ hour: 'numeric', hourCycle: 'h23' }), t = india({ hour: 'numeric', minute: '2-digit' });
-  $('hour').textContent = `It's ${t} in Ahmedabad. ${h < 5 ? 'The lamps are low.' : h < 11 ? 'First chai of the day.' : h < 16 ? "It's cooler in here." : h < 19 ? 'Chai time.' : 'The lamps are lit.'}`;
+// The house follows the clock there, day from 6 am to 7 pm, until a visitor flips the switch.
+let sunny = null, flipped = null;
+function dress(day) {
+  if (day === sunny) return;
+  sunny = day; document.documentElement.classList.toggle('day', day);
+  const me = day ? ME.day : ME.night;
+  $('hi').innerHTML = me.hello; $('me').innerHTML = me.yard; $('mini').innerHTML = me.small;
+  document.querySelectorAll('.climber').forEach((g, n) => { g.innerHTML = n === 2 ? me.kite : me.climb; });
+  $('porch').setAttribute('aria-label', `Aryan waving hello, in ${day ? 'a shirt, trousers and formal shoes' : 'a hoodie and joggers, headphones around the neck'}`);
+  $('flip').textContent = day ? 'See it at night' : 'See it by day';
 }
+function hour() {
+  const h = +india({ hour: 'numeric', hourCycle: 'h23' }), t = india({ hour: 'numeric', minute: '2-digit' }), day = h >= 6 && h < 19;
+  const note = flipped !== null && flipped !== day ? (flipped ? 'In here the sun is out.' : 'In here the lamps are lit.')
+    : h < 5 ? 'The lamps are low.' : h < 11 ? 'First chai of the day.' : h < 16 ? "It's cooler in here." : h < 19 ? 'Chai time.' : 'The lamps are lit.';
+  $('hour').textContent = `It's ${t} in Ahmedabad. ${note}`;
+  dress(flipped ?? day);
+}
+$('flip').addEventListener('click', () => { flipped = !sunny; hour(); });
 hour(); setInterval(hour, 15000);
 let shower = null, fall = 0;
 function rain(on) {
@@ -451,7 +466,7 @@ $('pet').addEventListener('click', () => {
 
 // Fetch: tap the grass, or the button, and he runs for it
 $('dash').innerHTML = DASH;
-const dog = $('dog'), ball = $('ball');
+const dog = $('dog'), ball = $('ball'), me = $('me');
 let fetched = 0, busy = false;
 const glide = (ms, step) => new Promise(done => {
   if (calm) { step(1); return done(); }
@@ -465,7 +480,13 @@ async function fetchIt(x) {
   busy = true;
   const home = feet(), to = Math.max(home + 40, Math.min($('yard').clientWidth - 40, x)), far = to - home, ms = 350 + far * 2.2;
   $('woof').textContent = 'Go on, Toby!';
-  await glide(500 + far * .5, k => put(home + far * k, Math.sin(k * Math.PI) * Math.min(190, 60 + far * .3) + (k > .8 ? Math.abs(Math.sin((k - .8) * 31)) * 14 : 0)));
+  // The ball hops to the raised hand, then the arm comes over and lets go
+  const box = me.getBoundingClientRect(), hx = box.left - $('yard').getBoundingClientRect().left + box.width * .5, hy = box.height * .86;
+  me.classList.add('wind');
+  await glide(380, k => put(home + (hx - home) * k, hy * k + Math.sin(k * Math.PI) * 24));
+  me.classList.replace('wind', 'let');
+  await glide(500 + far * .5, k => put(hx + (to - hx) * k, hy * (1 - k) + Math.sin(k * Math.PI) * Math.min(120, 40 + far * .2) + (k > .8 ? Math.abs(Math.sin((k - .8) * 31)) * 14 : 0)));
+  me.classList.remove('let');
   dog.classList.add('running');
   await glide(ms, k => { dog.style.transform = `translateX(${far * k}px)`; });
   dog.classList.add('carry');

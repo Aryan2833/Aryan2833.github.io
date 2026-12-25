@@ -20,7 +20,8 @@
       <p class="lede">This is my cozy space on the internet.</p>
       <p>Come in. I build things I care about, usually because I wanted them to exist and they didn't. Walk up through the house with me and you'll get to know me, or pick any room.</p>
       <p id="hour"></p>
-      <button class="btn line" id="rain" aria-pressed="false">Let it rain outside</button>
+      <div class="row"><button class="btn line" id="flip">See it by day</button><button class="btn line" id="rain" aria-pressed="false">Let it rain outside</button></div>
+      <div id="porch" role="img" aria-label="Aryan waving hello"><svg id="hi" viewBox="-14 -8 160 352" aria-hidden="true"></svg></div>
     </div>
     <svg id="house" viewBox="0 0 760 830" role="group" aria-label="A cutaway house. Each room links to a part of the page."></svg>
   </div>
@@ -256,6 +257,7 @@
     </div>
   </div>
   <div id="yard">
+    <svg id="me" viewBox="0 -8 160 352" aria-hidden="true"></svg>
     <div id="dog"><button id="pet" aria-label="Pet Toby"><svg viewBox="26 18 176 198" aria-hidden="true"></svg></button><svg id="dash" viewBox="0 0 264 166" aria-hidden="true"></svg></div>
     <i id="ball"></i>
   </div>
@@ -264,6 +266,7 @@
 <dialog id="reader" aria-label="Course"><div class="bar"><b id="rtitle"></b><button class="btn" id="leave">Back to the house</button></div><div id="page"></div></dialog>
 <script src="content.js"></script>
 <script src="scenes.js"></script>
+<script src="me.js"></script>
 <script src="house.js"></script>
 <script src="site.js"></script>
 </body>

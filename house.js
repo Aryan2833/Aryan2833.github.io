@@ -21,18 +21,19 @@ const DASH = `<path class="tail" d="M58 74Q16 74 4 38 0 20 14 24q4 10 14 14l-4-1
   <path d="M184 24q-18 6-20 26-2 14-8 22l9-1-2 10 10-5q18-12 20-38z" fill="#e3b87c"/><path d="M242 39q14-2 15 6-2 8-11 7-6-4-4-13z" fill="#2a1d1f"/><path d="M224 68q10 4 18 0-2 14-10 14t-8-14z" fill="#d76a92"/><circle cx="214" cy="40" r="5" fill="#2a1416"/><circle cx="216" cy="38" r="1.7" fill="#fff"/>
   <circle class="held" cx="246" cy="72" r="13" fill="#d3e04f"/>`;
 
-// The house: an old-city Ahmedabad home, cut open. Every room is a link.
+// The house, cut open: a concrete frame, wooden slat screens and a garden. Every room is a link.
+// Colours that change between day and night are CSS variables, set in site.css.
 {
   const r = (x, y, w, h, f, x2 = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${x2}/>`;
   const c = (x, y, q, f) => `<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`;
   const p = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`;
   const l = (d, s, w = 3) => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round"/>`;
-  const wood = '#6b2f1f', dark = '#43190f', lit = '#a4532f';
+  const wood = '#6b2f1f', dark = '#43190f', con = 'var(--con)', shade = 'var(--con-dark)', pale = 'var(--con-pale)';
   // Wall with a floor strip and shade down the left, as the light comes from the right
-  const room = (id, name, x, y, w, h, wall, shade, floor, props) => `<a href="#${id}" class="room"><g transform="translate(${x} ${y})">
-    ${r(0, 0, w, h, wall)}${p(`M0 0H${w * .2}L${w * .1} ${h}H0Z`, shade)}${r(0, h - 16, w, 16, floor)}${props}${r(0, 0, w, h, '#2a0f1a26')}
-    <svg width="${w}" height="${h}"><ellipse cx="${w * .68}" cy="22" rx="${w * .6}" ry="${h * .95}" fill="url(#lamp)"/></svg>${l(`M${w * .68} 0V13`, dark, 2)}<circle class="bulb" cx="${w * .68}" cy="19" r="6" fill="#fff1b8"/>
-    <rect class="glow" width="${w}" height="${h}" fill="#fff3c4"/><text x="14" y="34">${name}</text></g></a>`;
+  const room = (id, name, x, y, w, h, wall, side, floor, props) => `<a href="#${id}" class="room"><g transform="translate(${x} ${y})">
+    ${r(0, 0, w, h, wall)}${p(`M0 0H${w * .2}L${w * .1} ${h}H0Z`, side)}${r(0, h - 16, w, 16, floor)}${props}${r(0, 0, w, h, '#2a0f1a26', 'class="dusk"')}
+    <svg width="${w}" height="${h}"><ellipse cx="${w * .68}" cy="22" rx="${w * .6}" ry="${h * .95}" fill="url(#lamp)" class="dusk"/></svg>${l(`M${w * .68} 0V13`, dark, 2)}<circle class="bulb" cx="${w * .68}" cy="19" r="6" fill="#fff1b8"/>
+    <rect class="glow" width="${w}" height="${h}" fill="#fff3c4"/>${y > 600 && w < 200 ? r(4, 4, w - 8, h - 8, 'none', 'stroke="#7a3f26" stroke-width="6"') : ''}<text x="${y < 600 ? 20 : 14}" y="34">${name}</text></g></a>`;
 
   let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const cols = ['#e8553d', '#f3b43f', '#f4ead2', '#3f8f9c', '#d98ba0', '#8fb867'];
@@ -64,13 +65,21 @@ const DASH = `<path class="tail" d="M58 74Q16 74 4 38 0 20 14 24q4 10 14 14l-4-1
     // chabutro, the bird tower of the old city
     + r(66, 100, 14, 64, '#c9764a') + r(54, 156, 38, 9, '#a4532f') + p('M44 100l8-9h42l8 9z', '#a4532f') + r(49, 62, 48, 29, '#e39a5c') + [0, 1, 2].map(i => p(`M${54 + i * 14} 91V76a5 5 0 0 1 10 0v15z`, dark)).join('') + p('M42 62q31-34 62 0z', '#c9764a') + r(71, 38, 3, 9, dark)
     + [[112, 50, 1], [126, 66, 1], [28, 72, -1]].map(([x, y, d]) => l(`M${x} ${y}q5-7 9 0q5-7 9 0`, dark, 2.5)).join('')
-    + r(236, 92, 12, 72, '#6b3f22') + l('M242 112l-24-20M242 106l24-22', '#6b3f22', 7) + c(206, 78, 30, '#2f6b3a') + c(276, 74, 32, '#2f6b3a') + c(242, 54, 34, '#3f8748') + c(256, 46, 18, '#6fae52')
+    + l('M262 164q-6-30 2-52M262 140q-18-8-22-24M263 128q18-6 24-20M264 112q-2-16-8-26', '#6b3f22', 5) + [[238, 112, 19], [289, 104, 20], [256, 80, 21], [276, 134, 15]].map(([x, y, q]) => `<ellipse cx="${x}" cy="${y}" rx="${q}" ry="${q * .52}" fill="#2f6b3a"/><ellipse cx="${x + 2}" cy="${y - 3}" rx="${q * .8}" ry="${q * .34}" fill="#4f9450"/>`).join('')
+    + r(0, 0, 330, 9, '#cfc8b8') + `<g fill="#7a3f26"><ellipse cx="200" cy="15" rx="22" ry="3.500"/><ellipse cx="247" cy="15" rx="22" ry="3.500"/></g>`
     + `<g transform="translate(94 101) scale(.3)">${TOBY}</g>` + c(142, 160, 5, '#d3e04f')
-    + r(150, 146, 62, 6, wood) + r(156, 152, 5, 12, wood) + r(201, 152, 5, 12, wood) + p('M168 146v-22q0-8 9-8t9 8v22z', '#e8553d') + c(177, 108, 8, '#7a4a30');
-  const kite = (x, y, s, a, b, t) => `<g transform="translate(${x} ${y}) rotate(18) scale(${s})">${p('M0-30L24 0 0 32-24 0z', a)}${p('M0-30L24 0 0 32z', b)}${l('M-24 0Q0-16 24 0M0-30V32', '#fff9', 1.5)}${p('M0 32l-8 12h16z', b)}</g>${l(t, '#fff9', 1.4)}`;
+    + r(150, 146, 62, 6, wood) + r(156, 152, 5, 12, wood) + r(201, 152, 5, 12, wood) + '<g id="mini" transform="translate(156 81) scale(.242)"></g>';
+  const kite = (x, y, s, a, b, t) => `<g transform="translate(${x} ${y}) rotate(18) scale(${s})">${p('M0-30L24 0 0 32-24 0z', a)}${p('M0-30L24 0 0 32z', b)}${l('M-24 0Q0-16 24 0M0-30V32', '#fff9', 1.5)}${p('M0 32l-8 12h16z', b)}</g>${l(t, 'var(--string)', 1.4)}`;
 
-  const bracket = x => p(`M${x} 0h26q-4 18-26 26z`, dark);
-  const slab = y => r(26, y, 708, 14, wood) + r(26, y, 708, 4, lit) + [...Array(29).keys()].map(i => r(36 + i * 24.4, y + 7, 10, 5, dark)).join('');
+  // Concrete cast against boards, so the grain runs across it
+  const cast = (x, y, w, h, line = 9) => r(x, y, w, h, con) + [...Array(Math.max(0, Math.ceil(h / line) - 1)).keys()].map(i => r(x, y + (i + 1) * line, w, 1.2, shade)).join('');
+  const slab = y => r(26, y, 708, 14, con) + r(26, y, 708, 3, pale) + r(26, y + 11, 708, 3, shade);
+  const fin = x => p(`M${x} 792V${x < 300 ? 172 : 164}l22 ${x < 300 ? -8 : 8}V792z`, con) + [...Array(62).keys()].map(i => r(x, 184 + i * 10, 22, 1.2, shade)).join('') + r(x < 300 ? x : x + 18, 174, 4, 618, x < 300 ? shade : pale);
+  // Slat screens, slid open to let you see in. Light comes through them at night.
+  const slats = (x, y, w) => `<g pointer-events="none">${r(x, y, w, 170, 'var(--behind)')}${[...Array(Math.floor(w / 6.4)).keys()].map(i => r(x + 1 + i * 6.4, y, 4, 170, 'var(--slat)')).join('')}${r(x, y, w, 4, dark)}${r(x, y + 166, w, 4, dark)}</g>`;
+  const screens = slats(36, 238, 20) + slats(298, 238, 32) + slats(548, 238, 32) + slats(704, 238, 20) + slats(36, 424, 20) + slats(258, 424, 32) + slats(508, 424, 32) + slats(704, 424, 20);
+  let s2 = 5; const rnd2 = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647;
+  const hedge = (a, b) => { let s = ''; for (let x = a; x < b; x += 11) s += `<ellipse cx="${x}" cy="${789 - rnd2() * 4}" rx="${9 + rnd2() * 3}" ry="${7 + rnd2() * 4}" fill="${rnd2() > .5 ? '#2f6b3a' : '#3f8748'}"/>`; for (let x = a; x < b; x += 13) s += c(x + rnd2() * 8, 783 + rnd2() * 7, 2.6, rnd2() > .25 ? '#e2403a' : '#f7a8a0'); return s; };
   // Evening comforts: lanterns up the kite string, a swag of lights, a cat, a cup of chai
   const on = (t, a, b, c) => (1 - t) ** 2 * a + 2 * t * (1 - t) * b + t * t * c;
   const lanterns = [.22, .45, .68].map(t => { const x = on(t, 108, 190, 296), y = on(t, 100, 170, 188); return `<circle cx="${x}" cy="${y + 11}" r="19" fill="url(#lamp)"/>${r(x - 6, y + 2, 12, 17, '#ffcf66')}${r(x - 6, y + 2, 12, 3, '#e8553d')}${r(x - 6, y + 16, 12, 3, '#e8553d')}`; }).join('');
@@ -78,15 +87,15 @@ const DASH = `<path class="tail" d="M58 74Q16 74 4 38 0 20 14 24q4 10 14 14l-4-1
   const cat = `<g class="cat">${p('M462 204q-4-24 24-24 30 0 30 24z', '#e39a5c')}${p('M478 181l4 9M488 180l2 10M498 181v9', 'none', 'stroke="#b8703a" stroke-width="3"')}${c(468, 193, 11, '#e39a5c')}${p('M458 188l1-11 8 6zM470 182l7-6 2 10z', '#e39a5c')}${l('M462 194q2 2 4 0M470 194q2 2 4 0', dark, 1.6)}</g>${l('M514 202q14 2 12 14', '#e39a5c', 6)}`;
   const chai = `<g transform="translate(596 750)">${p('M0-13h15l-3 13H3z', '#c9764a')}${r(1, -13, 13, 3, '#7a3b1f')}<g class="steam">${l('M5-17q-4-5 0-9t0-9M11-17q-4-5 0-9t0-9', '#fff9', 2)}</g></g>`;
   document.getElementById('house').innerHTML = `<defs><radialGradient id="lamp"><stop stop-color="#ffd98a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>
-    ${[[30, 30], [150, 14], [330, 40], [410, 16], [500, 62], [560, 22], [716, 90], [270, 84], [470, 108], [60, 130]].map(([x, y], i) => c(x, y, i % 3 ? 1.6 : 2.4, '#fff3d0')).join('')}
+    <g class="sun">${c(640, 118, 62, '#fff3b030')}${c(640, 118, 38, '#ffe58a')}</g><g class="dusk">${[[30, 30], [150, 14], [330, 40], [410, 16], [500, 62], [560, 22], [716, 90], [270, 84], [470, 108], [60, 130]].map(([x, y], i) => c(x, y, i % 3 ? 1.6 : 2.4, '#fff3d0')).join('')}</g>
     ${kite(96, 62, 1, '#e8553d', '#c13d2b', 'M108 100Q190 170 296 188')}${kite(640, 40, .8, '#f3b43f', '#d98f1f', 'M630 72Q560 150 452 188')}${kite(214, 26, .55, '#fdf6e0', '#d98ba0', 'M208 48Q230 140 300 186')}${lanterns}
     <a href="#astronomy" class="room"><rect class="glow" x="40" y="96" width="680" height="126" fill="#fff3c4"/><rect x="40" y="96" width="680" height="126" fill="#0000"/>
-      ${p('M556 222V136h118v86z', '#d98ba0')}${p('M556 222V136h30v86z', '#b0647c')}${r(546, 126, 138, 12, wood)}${p('M610 222v-46a18 18 0 0 1 36 0v46z', dark)}
+      ${cast(556, 136, 118, 86)}${r(546, 126, 138, 12, con)}${r(546, 126, 138, 3, pale)}${r(546, 136, 138, 2.5, shade)}${r(596, 158, 60, 64, 'var(--behind)')}${[...Array(9).keys()].map(i => r(597 + i * 6.7, 158, 4.2, 64, 'var(--slat)')).join('')}
       ${l('M352 158l-24 64M352 158l26 64M352 158v64', '#f4ead2', 5)}<g transform="rotate(-32 352 154)">${r(296, 142, 96, 22, '#f3b43f')}${r(392, 136, 26, 34, '#d98f1f')}${r(282, 147, 16, 12, '#43190f')}</g>
-      ${p('M262 222v-34q0-12 13-12t13 12v34z', '#3f8f9c')}${c(277, 163, 12, '#7a4a30')}${p('M264 162q2-15 14-15t12 11z', '#2a1416')}
+      ${p('M262 222v-34q0-12 13-12t13 12v34z', 'var(--top)')}${c(277, 163, 12, '#c08259')}${p('M263 164q0-17 14-17t13 13q-8 0-13-4-6 6-14 8z', '#17121a')}${r(279, 160, 9, 7, 'none', 'stroke="#17121a" stroke-width="2"')}${l('M279 163h-9', '#17121a', 2)}
       <text x="54" y="188">Astronomy</text></a>
-    ${r(26, 206, 14, 18, wood)}${r(720, 206, 14, 18, wood)}${[...Array(27).keys()].map(i => r(46 + i * 25, 210, 6, 14, lit)).join('')}${r(26, 204, 708, 6, wood)}
-    ${p('M26 222H734V806H26Z', wood)}
+    ${cast(26, 206, 708, 18, 6)}${r(26, 204, 708, 3, pale)}
+    ${cast(26, 222, 708, 584, 10)}
     ${room('books', 'Books', 40, 238, 268, 170, '#2d6b54', '#205040', '#8a4a2a', books)}
     ${room('movies', 'Movies &amp; TV', 320, 238, 238, 170, '#7d1f35', '#5c1426', '#43190f', movies)}
     ${room('music', 'Music', 570, 238, 150, 170, '#f0b03a', '#d6932a', '#a4532f', music)}
@@ -97,7 +106,6 @@ const DASH = `<path class="tail" d="M58 74Q16 74 4 38 0 20 14 24q4 10 14 14l-4-1
     ${room('learning', 'Learning', 220, 612, 160, 180, '#e88a55', '#cf6f3c', '#a4532f', learning)}
     ${room('community', 'Community', 392, 612, 328, 180, '#f5c56b', '#e0a94c', '#d9a566', community)}
     ${slab(224)}${slab(410)}${slab(596)}
-    ${swags}${cat}${chai}
-    ${[238, 424, 610].map(y => `<g transform="translate(0 ${y})" pointer-events="none">${bracket(40)}<g transform="translate(760 0) scale(-1 1)">${bracket(40)}</g></g>`).join('')}
-    ${r(10, 792, 740, 20, '#c9b79a')}${r(10, 792, 740, 5, '#eadcc0')}${r(0, 812, 760, 18, '#9c8a6e')}`;
+    ${screens}${fin(16)}${fin(722)}${swags}${cat}${chai}
+    ${hedge(48, 384)}${hedge(664, 716)}${cast(6, 794, 748, 36, 9)}${r(6, 792, 748, 4, pale)}`;
 }
