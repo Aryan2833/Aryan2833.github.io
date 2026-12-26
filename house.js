@@ -70,7 +70,7 @@ const DASH = `<path class="tail" d="M58 74Q16 74 4 38 0 20 14 24q4 10 14 14l-4-1
     + l('M262 164q-6-30 2-52M262 140q-18-8-22-24M263 128q18-6 24-20M264 112q-2-16-8-26', '#6b3f22', 5) + [[238, 112, 19], [289, 104, 20], [256, 80, 21], [276, 134, 15]].map(([x, y, q]) => `<ellipse cx="${x}" cy="${y}" rx="${q}" ry="${q * .52}" fill="#2f6b3a"/><ellipse cx="${x + 2}" cy="${y - 3}" rx="${q * .8}" ry="${q * .34}" fill="#4f9450"/>`).join('')
     + r(0, 0, 330, 9, '#cfc8b8') + `<g fill="#7a3f26"><ellipse cx="200" cy="15" rx="22" ry="3.500"/><ellipse cx="247" cy="15" rx="22" ry="3.500"/></g>`
     + `<g transform="translate(94 101) scale(.3)">${TOBY}</g>` + c(142, 160, 5, '#d3e04f')
-    + r(150, 146, 62, 6, wood) + r(156, 152, 5, 12, wood) + r(201, 152, 5, 12, wood) + '<g id="mini" transform="translate(156 81) scale(.242)"></g>';
+    + r(150, 146, 62, 6, wood) + r(156, 152, 5, 12, wood) + r(201, 152, 5, 12, wood) + '<g id="mini" transform="translate(151 70) scale(.196)"></g>';
 
   // Concrete cast against boards, so the grain runs across it
   const cast = (x, y, w, h, line = 9) => r(x, y, w, h, con) + [...Array(Math.max(0, Math.ceil(h / line) - 1)).keys()].map(i => r(x, y + (i + 1) * line, w, 1.2, shade)).join('');
@@ -89,14 +89,14 @@ const DASH = `<path class="tail" d="M58 74Q16 74 4 38 0 20 14 24q4 10 14 14l-4-1
   const mine = `<g transform="translate(516 128)">${cast(-8, 0, 212, 96)}${r(-20, -8, 236, 12, con)}${r(-20, -8, 236, 3, pale)}${r(-20, 2, 236, 2.5, shade)}
     ${r(6, 12, 184, 84, '#33424f')}${r(6, 88, 184, 8, dark)}<path d="M134 12v22M180 12v22" stroke="#17171b" stroke-width="1.6"/>${r(130, 34, 54, 3, '#8a5530')}<path d="M131 38h52l6 14h-64z" fill="#ffc46b" opacity=".35"/>${r(131, 37, 52, 1.6, '#ffd98a')}${[12, 15, 11, 14, 12].map((q, i) => r(139 + i * 4.6, 34 - q, 4, q, cols[i])).join('')}${c(170, 29, 4.5, '#d99a4e')}
     ${r(74, 72, 106, 4, '#8a5530')}${r(78, 76, 4, 13, dark)}${r(172, 76, 4, 13, dark)}${r(86, 48, 34, 21, '#0b0c10')}${r(88, 50, 30, 17, '#3f8f9c')}${r(126, 48, 34, 21, '#0b0c10')}${r(128, 50, 30, 17, '#e39a2c')}${r(101, 69, 4, 3, '#0b0c10')}${r(141, 69, 4, 3, '#0b0c10')}${p('M164 60h13l-1 12h-13z', '#c9ccd4')}
-    <g class="dusk" transform="translate(105 46) scale(.225)">${ME.night.back}</g>${p('M114 76q9-3 18 0l-1 12h-16z', '#24242a')}
+    <g class="dusk" transform="translate(100 44) scale(.21)">${ME.night.back}</g>${p('M114 76q9-3 18 0l-1 12h-16z', '#24242a')}
     ${r(6, 12, 14, 76, 'var(--behind)')}${[0, 1].map(i => r(7 + i * 6.4, 12, 4, 76, 'var(--slat)')).join('')}</g>`;
   document.getElementById('house').innerHTML = `<defs><radialGradient id="lamp"><stop stop-color="#ffd98a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>
     <g class="sun">${c(140, 70, 58, '#fff3b030')}${c(140, 70, 36, '#ffe58a')}</g><g class="dusk">${[[30, 30], [150, 14], [330, 40], [410, 16], [500, 62], [560, 22], [716, 90], [270, 84], [470, 108], [60, 130]].map(([x, y], i) => c(x, y, i % 3 ? 1.6 : 2.4, '#fff3d0')).join('')}</g>
     <g class="dusk">${c(150, 62, 24, '#f4ecd4')}${c(160, 55, 22, '#1a3350')}</g>
     <a href="#astronomy" class="room"><rect class="glow" x="40" y="96" width="452" height="126" fill="#fff3c4"/><rect x="40" y="96" width="452" height="126" fill="#0000"/>
       ${l('M352 158l-24 64M352 158l26 64M352 158v64', '#f4ead2', 5)}<g transform="rotate(-32 352 154)">${r(296, 142, 96, 22, '#f3b43f')}${r(392, 136, 26, 34, '#d98f1f')}${r(282, 147, 16, 12, '#43190f')}</g>
-      ${p('M262 222v-34q0-12 13-12t13 12v34z', 'var(--top)')}${c(277, 163, 12, '#c08259')}${p('M263 164q0-17 14-17t13 13q-8 0-13-4-6 6-14 8z', '#17121a')}${r(279, 160, 9, 7, 'none', 'stroke="#17121a" stroke-width="2"')}${l('M279 163h-9', '#17121a', 2)}
+      ${p('M262 222v-34q0-12 13-12t13 12v34z', 'var(--top)')}${c(277, 163, 12, '#b87c59')}${p('M263 164q0-17 14-17t13 13q-8 0-13-4-6 6-14 8z', '#2a1f1a')}${r(279, 160, 9, 7, 'none', 'stroke="#17121a" stroke-width="2"')}${l('M279 163h-9', '#17121a', 2)}
       <text x="54" y="188">Astronomy</text></a>
     <a href="#room" class="room">${mine}<rect class="glow" x="508" y="128" width="212" height="94" fill="#fff3c4"/><text x="546" y="160" class="mine">My room</text></a>
     ${cast(26, 206, 708, 18, 6)}${r(26, 204, 708, 3, pale)}

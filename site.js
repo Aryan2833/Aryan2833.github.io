@@ -228,7 +228,7 @@ document.querySelectorAll('.flight').forEach(s => {
   const step = i => [20 + i * 66, 196 - i * 22];
   s.innerHTML = `<circle cx="500" cy="40" r="120" fill="url(#lamp)"/><path d="M20 210V196${[...Array(8).keys()].map(i => { const [x, y] = step(i); return `H${x}V${y}`; }).join('')}H3000V210z" fill="#8b867c"/>`
     + [...Array(8).keys()].map(i => { const [x, y] = step(i); return `<path d="M${x - 5} ${y}h${i === 7 ? 2600 : 71}v7h-${i === 7 ? 2600 : 71}z" fill="#d3ccbd"/>`; }).join('')
-    + `<g class="climber" transform="translate(98 21) scale(.45)"></g><g transform="translate(224 70) rotate(-18) scale(.46)">${DASH}</g>`;
+    + `<g class="climber" transform="translate(104 15) scale(.335)"></g><g transform="translate(224 70) rotate(-18) scale(.46)">${DASH}</g>`;
 });
 const pull = b => {
   $('shelf').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -509,7 +509,7 @@ async function fetchIt(x) {
   const home = feet(), to = Math.max(home + 40, Math.min($('yard').clientWidth - 40, x)), far = to - home, ms = 350 + far * 2.2;
   $('woof').textContent = 'Go on, Toby!';
   // The ball hops to the raised hand, then the arm comes over and lets go
-  const box = me.getBoundingClientRect(), hx = box.left - $('yard').getBoundingClientRect().left + box.width * .5, hy = box.height * .86;
+  const box = me.getBoundingClientRect(), hx = box.left - $('yard').getBoundingClientRect().left + box.width * .6, hy = box.height * .9;
   me.classList.add('wind');
   await glide(380, k => put(home + (hx - home) * k, hy * k + Math.sin(k * Math.PI) * 24));
   me.classList.replace('wind', 'let');

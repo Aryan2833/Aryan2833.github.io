@@ -1,69 +1,86 @@
-// Aryan, drawn from their photos: hair swept up with one loose strand, tortoiseshell glasses, an easy smile.
+// Aryan, drawn from their photos. The head is measured against the latest one, at 800 by 940, then scaled down.
 // Shirt, trousers and formal shoes by day. Hoodie, headphones and joggers by night.
 const ME = (() => {
-  const skin = '#c08259', shade = '#a2683f', hair = '#1d1518', shine = '#54413f', frame = '#38200f';
+  const skin = '#b87c59', deep = '#955f42', lightSkin = '#d09a78', ink = '#221814';
   const limb = (d, color, w) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const f = (d, color) => `<path d="${d}" fill="${color}"/>`;
-  const dot = (x, y, r, color) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
-  const oval = (x, y, rx, ry, color) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${color}"/>`;
-  const lens = d => `<path d="${d}" fill="#fff" fill-opacity=".14" stroke="${frame}" stroke-width="4"/><path d="${d}" fill="none" stroke="#a0662c" stroke-width="2" stroke-dasharray="3 8 5 11"/>`;
+  const f = (d, color, x = '') => `<path d="${d}" fill="${color}" ${x}/>`;
+  const oval = (x, y, rx, ry, color, x2 = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${color}" ${x2}/>`;
+  const cup = (x, y, a, w = 15, h = 25) => `<g transform="rotate(${a} ${x} ${y})"><rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${w * .46}" fill="#e8553d"/><rect x="${x - w / 2 + 3}" y="${y - h / 2 + 5}" width="${w - 6}" height="${h - 10}" rx="${w * .25}" fill="#b93a26"/></g>`;
 
-  const face = f('M66 88h28v36q-14 12-28 0z', shade) + oval(46, 69, 7, 10, shade) + oval(114, 69, 7, 10, shade)
-    + f('M48 48q0-28 32-28t32 28v23q0 17-12 27-9 8-20 8t-20-8q-12-10-12-27z', skin)
-    + f('M46 66q-7-13-3-27-4-17 11-27 9-15 34-14 25 1 31 21 5 20-5 47l-4-2q2-13-6-23-13 0-22-10-8 9-22 9-8 8-9 26z', hair)
-    + limb('M53 28q9-17 31-19M62 31q8-12 25-13 17 0 24 12M92 27q8 7 17 8', shine, 2.4) + limb('M84 30q5 9 1 20', hair, 2.8)
-    + limb('M56 53q8-5 16-1M88 52q8-4 16 1', hair, 4.4)
-    + dot(65, 66, 3.6, hair) + dot(95, 66, 3.6, hair) + dot(66.3, 64.6, 1.2, '#fff') + dot(96.3, 64.6, 1.2, '#fff')
-    + lens('M51 61q0-4 5-4h16q6 0 6 6 0 14-13 14T51 61z') + lens('M109 61q0-4-5-4H88q-6 0-6 6 0 14 13 14t14-16z') + limb('M78 62q2-2 4 0M51 60l-5-1M109 60l5-1', frame, 3.8) + limb('M48 59.500h3M109 59.500h3', '#e0b260', 2)
-    + limb('M79 70q-5 8 2 9', shade, 2.6) + f('M69 90q11 5 22 0-4 6-11 6t-11-6z', '#a9604e') + limb('M66 88q14 7 28 0', '#7f3d30', 2.4);
+  // Hair is locks, not a cap: each one runs along a curve somewhere between two edges
+  const lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const curve = q => `M${q.slice(0, 2).map(Math.round)}C${q.slice(2).map(Math.round)}`;
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const locks = (a, b, n, tones, w) => [...Array(n).keys()].map(i => { const t = (i + .5) / n, q = lerp(a, b, t).map(v => v + (rnd() - .5) * 16); return limb(curve(q), tones[Math.min(tones.length - 1, (t * tones.length + (rnd() - .5) * 1.6) | 0)] || tones[0], w * (.6 + rnd() * .7)); }).join('');
+  const DARK = ['#1f1613', '#2a1f1a', '#34271f', '#48362b', '#5b4537', '#6f5545', '#4a382d', '#33261f'];
+  const hair = f('M120 516C98 490 94 452 88 416 66 380 74 338 70 296 66 240 92 192 134 174 152 162 172 156 192 154 190 104 226 58 274 44 304 12 352 14 382 6 440-10 502 2 548 24 606 28 648 64 676 94 724 122 746 170 754 220 784 260 772 314 770 354 778 406 752 440 744 480 736 504 722 520 708 522 706 480 702 450 690 424 664 436 636 426 616 400 590 380 578 336 554 310 520 270 470 244 420 230 370 214 318 206 264 214 224 236 196 280 178 332 158 380 150 416 144 452 140 480 134 502 120 516z', ink)
+    + locks([190, 176, 120, 190, 96, 290, 104, 430], [226, 232, 180, 290, 158, 370, 142, 476], 9, ['#2a1f1a', '#48362b', '#33261f', '#1f1613'], 13)
+    + locks([236, 210, 380, 176, 560, 250, 676, 410], [204, 122, 236, -18, 640, -66, 760, 300], 36, DARK, 16)
+    + locks([300, 196, 430, 190, 560, 260, 640, 396], [330, 50, 500, 0, 690, 80, 750, 420], 14, ['#1f1613', '#48362b', '#7a5f4e', '#33261f'], 7)
+    + limb('M462 232C494 290 492 346 456 404', ink, 13) + limb('M476 240C500 290 500 330 484 366', ink, 6) + limb('M520 270C548 306 560 344 562 384', ink, 7) + limb('M206 226C196 200 200 172 214 150', '#17100d', 9);
 
-  const side = f('M72 88h26l2 36q-14 10-28 0z', shade)
-    + f('M56 50q2-30 38-30 28 2 28 30l1 12 8 12q2 5-7 5v8q0 13-14 18-24 5-40-11-14-18-14-44z', skin) + oval(67, 71, 7, 10, shade)
-    + f('M53 74q-9-15-5-32-4-20 11-30 11-14 36-12 26 3 29 24 0 11-7 16-14 1-25-9-8 9-20 11-1 10-4 18-8-1-9 14z', hair)
-    + limb('M57 30q9-19 33-20M66 32q9-13 26-13 16 1 23 12M96 28q9 7 18 7', shine, 2.4) + limb('M100 30q8 8 5 19', hair, 2.8)
-    + limb('M84 53q7-5 15-1M110 52q5-3 9 0', hair, 4.400) + dot(95, 66, 3.6, hair) + dot(114, 66, 3.4, hair)
-    + lens('M80 61q0-4 5-4h14q6 0 6 6 0 14-12 14T80 61z') + lens('M110 62q0-5 4-5h4q5 0 5 5 0 14-6 14t-7-14z') + limb('M105 63h5M80 61l-13 2', frame, 3.6)
-    + f('M95 91q11 4 20-2-2 7-10 7-7 0-10-5z', '#a9604e') + limb('M93 88q12 6 25-1', '#7f3d30', 2.4);
+  const eye = (x, i) => `<g transform="translate(${x} 0)">${f('M190 502C208 472 236 462 262 463 294 464 314 480 330 500 302 511 226 514 190 502z', '#ddd1c7')}<path d="M${i - 28} 484a28 27 0 0 1 56 0q0 16-10 26h-36q-10-10-10-26z" fill="#38221a"/><circle cx="${i}" cy="488" r="12" fill="#120b09"/><circle cx="${i + 9}" cy="479" r="6.500" fill="#fff"/>
+    ${f('M180 504C204 464 234 452 262 452 298 453 322 474 338 502 314 480 290 471 262 471 230 471 206 480 180 504z', '#2a1a14')}${f('M182 498C206 512 306 522 334 500 306 528 218 528 182 498z', deep, 'opacity=".6"')}${limb('M196 452C224 434 294 432 326 454', deep, 7)}</g>`;
+  const HEAD = oval(120, 584, 32, 70, deep) + oval(706, 580, 32, 72, deep) + limb('M108 560q-8 32 8 58M718 556q10 32-6 60', '#74492f', 9)
+    + f('M132 380C120 560 126 700 180 786 232 866 312 902 410 902 508 902 590 864 642 784 694 700 708 556 698 380L640 170H190z', skin)
+    + f('M130 590C136 690 152 742 180 786 232 866 312 902 410 902 508 902 590 864 642 784 670 738 690 680 698 590 676 700 640 766 580 806 530 838 470 852 410 852 350 852 290 838 238 806 180 766 148 700 130 590z', deep, 'opacity=".42"')
+    + f('M200 262C270 200 420 220 520 290 560 330 580 380 600 404L560 390C480 300 330 270 200 300z', deep, 'opacity=".45"')
+    + [[78, 56], [60, 42], [42, 28]].map(([x, y]) => oval(218, 660, x, y, lightSkin, 'opacity=".14"') + oval(606, 656, x, y, lightSkin, 'opacity=".14"')).join('')
+    + f('M256 700C272 660 330 650 374 670 392 664 418 662 444 666 494 652 538 668 542 706 500 688 470 690 440 698 400 688 330 688 256 700z', '#4a3226', 'opacity=".07"')
+    + limb('M446 486C450 540 462 566 482 588', deep, 9) + f('M310 590C292 620 312 644 346 634 374 654 424 654 446 634 480 644 502 614 482 588 464 562 440 546 396 546 352 546 328 564 310 590z', '#ba886a')
+    + limb('M308 604C304 632 324 642 346 632 374 652 424 652 446 632 466 642 488 632 486 602', '#7f523b', 9) + limb('M330 628q15-12 30 2M432 630q16-14 30-2', '#573324', 9) + oval(392, 592, 27, 17, '#d5a68a', 'opacity=".75"')
+    + f('M268 712C310 716 344 712 368 717 384 721 396 721 410 717 446 712 486 714 526 706 486 750 330 754 268 712z', '#8f5a50') + f('M288 726C334 746 456 746 506 722 486 768 442 784 398 784 350 784 310 766 288 726z', '#ad7466') + limb('M256 702C290 730 336 740 372 738 390 744 408 742 426 740 472 738 508 728 538 698', '#603530', 8) + limb('M242 680q-9 18 6 34M552 676q9 18-6 34', deep, 8) + limb('M352 764q44 10 84 0', '#c89385', 7)
+    + eye(0, 264) + eye(286, 258)
+    + f('M156 428C186 384 258 368 336 392 360 400 366 420 354 430 340 438 320 420 290 414 240 406 200 410 156 428z', '#241914') + f('M664 424C630 382 560 368 484 392 460 400 454 420 464 430 478 438 500 420 530 414 580 406 620 410 664 424z', '#241914')
+    // Dark tortoiseshell: heavy along the top, thinner below, warmer at the corners
+    + '<g fill="#fff" fill-opacity=".07" stroke="#2b1c15" stroke-width="17" stroke-linejoin="round"><path d="M134 448C184 432 296 428 340 448 356 470 350 516 336 544 318 574 280 584 240 584 194 584 162 572 148 536 138 508 132 474 134 448z"/><path d="M694 448C644 432 532 428 488 448 472 470 478 516 492 544 510 574 548 584 588 584 634 584 666 572 680 536 690 508 696 474 694 448z"/></g>'
+    + limb('M146 520C154 560 176 580 210 584M322 562C304 580 282 584 256 584M682 520C674 560 652 580 618 584M506 562C524 580 546 584 572 584', '#6e4327', 12) + limb('M156 548q8 14 22 22M300 576q12-6 20-16M672 548q-8 14-22 22M528 576q-12-6-20-16', '#a06a3c', 7)
+    + f('M112 436C176 414 300 412 346 438 384 424 442 424 480 438 526 412 648 414 714 436L710 470C642 446 532 444 490 466L488 500C466 464 360 464 336 500L336 466C294 444 184 446 116 470z', '#2b1c15') + limb('M180 432q30-6 62-6M392 442h40M582 426q34 0 62 6', '#6e4327', 8)
+    + limb('M126 444v20M120 454h24M702 444v20M684 454h24', '#e5c07c', 7) + limb('M178 486l30-32M536 486l30-32', '#fff', 10).replace('/>', ' opacity=".22"/>')
+    + hair;
+  const place = (x, y, a = 0, s = .108) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s}) translate(-410 -902)">`;
+  const head = (x, y, a) => `${place(x, y, a)}${HEAD}</g>`;
+  // The same head from behind
+  const rear = (x, y) => `${place(x, y)}${oval(118, 560, 36, 74, deep)}${oval(706, 560, 36, 74, deep)}${f('M120 540C70 440 58 330 76 250 94 176 150 152 192 150 200 70 280 10 410 4 560 0 690 80 744 200 780 300 760 440 704 540 690 680 640 760 580 800 500 830 330 830 246 800 180 760 134 680 120 540z', ink)}
+    ${locks([190, 160, 90, 260, 90, 440, 170, 700], [420, 150, 380, 340, 390, 560, 410, 800], 16, DARK, 15)}${locks([440, 130, 480, 300, 440, 560, 430, 800], [520, 60, 760, 160, 760, 460, 650, 700], 16, DARK, 15)}</g>`;
 
   const DAY = {
-    top: '#bfd6ee', arm: '#a5c1e0', far: '#8dadd0', legs: '#39405a', back: '#2b3147', bare: true,
-    shoe: d => f(d, '#5b2d18'),
-    body: f('M44 138q2-17 21-21l15-5 15 5q19 4 21 21l-4 86H48z', '#bfd6ee') + limb('M80 130v90', '#8dadd0', 2) + [146, 166, 186, 206].map(y => dot(84, y, 1.8, '#fff')).join('') + limb('M93 156h12v11q-6 5-12 0z', '#8dadd0', 2)
-      + f('M70 114l10 18 10-18z', shade) + f('M64 111l16 20-12 10-9-21zM96 111L80 131l12 10 9-21z', '#dfeaf7') + f('M48 217h64v10H48z', '#5b2d18') + f('M75 217h10v10H75z', '#e0b260'),
-    flank: f('M54 140q2-20 26-24h14q20 4 21 24l-6 82H58z', '#bfd6ee') + limb('M106 134l-2 84', '#8dadd0', 2) + f('M98 114l8 14 3-12z', shade) + f('M82 112l22 17-10 11-16-17z', '#dfeaf7') + f('M58 216h52v10H57z', '#5b2d18'),
-    behind: '', phones: '', sidephones: '', cuffs: '', sidecuffs: '',
+    top: '#bcd2ea', arm: '#a9c3e0', far: '#8fadd0', line: '#7f9ec2', leg: '#343b55', legBack: '#282e44', bare: true, sole: '#1a1014', shoe: '#5b2f1b',
+    torso: w => f('M91 112C78 121 62 122 53 130 46 139 52 162 60 184 66 206 67 226 67 242H153C153 226 154 206 160 184 168 162 174 139 167 130 158 122 142 121 129 112z', w.top) + f('M60 184q8 26 7 58h16q-6-40-23-58zM160 184q-8 26-7 58h-16q6-40 23-58z', w.arm)
+      + f('M98 112l12 30 12-30z', deep) + f('M95 105l15 32-13 11-12-32zM125 105l-15 32 13 11 12-32z', '#dbe7f5') + limb('M110 140v100', w.line, 1.8) + [152, 172, 192, 212, 230].map(y => `<circle cx="113" cy="${y}" r="1.700" fill="#fff"/>`).join('') + limb('M124 160h15v12q-7 6-15 0z', w.line, 1.8) + limb('M72 226q10 6 14 14M148 226q-10 6-14 14', w.line, 1.8),
+    waist: f('M66 238h88v9H66z', '#4a2616') + f('M104 238h12v9h-12z', '#d9b36a'), cuff: '', neck: '', behind: '',
   };
   const NIGHT = {
-    top: '#e6d7ba', arm: '#d3c2a0', far: '#bba985', legs: '#585a70', back: '#46485c',
-    shoe: d => f(d, '#f4f1ea'),
-    behind: oval(80, 116, 35, 17, '#bba985'),
-    body: f('M41 140q2-19 23-23 16 11 32 0 21 4 23 23l-3 84q-36 8-72 0z', '#e6d7ba') + f('M58 118q22 26 44 0l5 6q-26 32-54 0z', '#d3c2a0') + limb('M70 136v24M90 136v20', '#fff8e8', 3) + f('M58 184h44l8 30H50z', '#d3c2a0') + f('M44 218q36 7 72 0v11q-36 8-72 0z', '#bba985'),
-    flank: f('M52 142q2-22 26-26h16q21 5 22 26l-2 82H54z', '#e6d7ba') + oval(66, 123, 20, 14, '#bba985') + limb('M104 132l2 24', '#fff8e8', 3) + f('M84 186h26l5 28H80z', '#d3c2a0') + f('M53 216h63v11H53z', '#bba985'),
-    phones: limb('M57 118Q50 98 64 95M103 118q7-20-7-23', '#2a1d24', 5) + '<g fill="#e8553d"><rect x="47" y="107" width="17" height="26" rx="8" transform="rotate(-14 55 120)"/><rect x="96" y="107" width="17" height="26" rx="8" transform="rotate(14 105 120)"/></g><g fill="#2a1d24"><rect x="61" y="110" width="6" height="20" rx="3" transform="rotate(-14 64 120)"/><rect x="93" y="110" width="6" height="20" rx="3" transform="rotate(14 96 120)"/></g>',
-    sidephones: limb('M66 100Q72 112 82 118', '#2a1d24', 5) + '<rect x="78" y="106" width="20" height="26" rx="9" fill="#e8553d" transform="rotate(-24 88 119)"/><circle cx="88" cy="119" r="5" fill="#2a1d24"/>',
-    cuffs: limb('M57 317h15M88 317h15', '#38394b', 11), sidecuffs: limb('M46 311l12 5M113 266l14 2', '#38394b', 10),
+    top: '#e2d4b8', arm: '#d2c2a1', far: '#b8a784', line: '#a3916c', leg: '#4d5066', legBack: '#3d4054', sole: '#c9c4ba', shoe: '#f3f0e9',
+    torso: w => f('M88 112C74 121 58 123 49 132 42 142 48 164 54 186 59 210 60 232 59 248H161C160 232 161 210 166 186 172 164 178 142 171 132 162 123 146 121 132 112z', w.top) + f('M80 116C92 142 128 142 140 116L149 122C140 158 80 158 71 122z', w.arm) + limb('M99 140v32M121 140v27', '#fff8e8', 2.6) + f('M82 200h56l12 36H70z', w.arm) + limb('M82 200l-12 36M138 200l12 36M82 200h56', w.line, 1.6),
+    waist: f('M58 240h104v13H58z', '#b8a784'), cuff: w => w, neck: limb('M80 124C70 100 84 92 90 92M140 124C150 100 136 92 130 92', '#2a1d24', 4.5) + cup(79, 124, -16) + cup(141, 124, 16), behind: oval(110, 112, 40, 16, '#b8a784'),
   };
 
   const look = w => {
-    const lower = d => w.bare ? limb(d, skin, 14) : limb(d, w.arm, 21);
-    const legs = limb('M67 218L65 318', w.legs, 26) + limb('M93 218L95 318', w.legs, 26) + limb('M80 236v76', w.back, 3) + w.cuffs + w.shoe('M44 340q0-15 15-15h19v15zM116 340q0-15-15-15H82v15z') + limb('M44 340h34M82 340h34', '#1a1014', 3);
-    const pocket = limb('M108 142L121 186L107 214', w.arm, 23);
-    const climb = (extra = '') => limb('M98 140L114 176', w.far, 22) + (w.bare ? limb('M116 177L144 164', skin, 14) : limb('M114 176L138 166', w.far, 21)) + dot(150, 161, 10, skin) + extra
-      + limb('M80 216L74 268L50 314', w.back, 27) + limb('M88 214L128 236L120 268', w.legs, 27) + w.sidecuffs + w.shoe('M28 340q-1-17 14-17l20 2q11 3 13 15zM106 291v-15h28q17 3 18 15z') + limb('M28 340h47M106 291h46', '#1a1014', 3)
-      + w.flank + lower('M58 184L66 206') + limb('M73 142L57 182', w.arm, 23) + dot(69, 217, 10, skin) + side + w.sidephones;
+    // Sleeve to the elbow by day, to the wrist at night; hands stay hands-sized
+    const arm = (sx, sy, ex, ey, hx, hy, tone = w.arm) => limb(`M${ex} ${ey}L${hx} ${hy}`, w.bare ? skin : tone, w.bare ? 13 : 19) + (w.bare ? '' : limb(`M${ex + (hx - ex) * .9} ${ey + (hy - ey) * .9}L${hx} ${hy}`, w.far, 18)) + limb(`M${sx} ${sy}L${ex} ${ey}`, tone, 22) + (w.bare ? limb(`M${ex} ${ey}L${ex + (hx - ex) * .12} ${ey + (hy - ey) * .12}`, w.far, 19) : '');
+    const fist = (x, y) => oval(x, y, 8.5, 10.5, skin) + limb(`M${x - 3} ${y + 3}v5M${x + 2} ${y + 3}v5`, deep, 1.5);
+    const shoe = (x, y, d = 1) => `<g transform="translate(${x} ${y}) scale(${d} 1)">${f('M-15 0V-13q0-6 8-6H7q4 7 16 9 10 2 10 10z', w.shoe)}${limb('M-15 0h47', w.sole, 3.500)}${w.bare ? limb('M8-17l5 6', '#3a1c0f', 2) : limb('M6-17l8 6M2-14l8 6', '#b9b3a8', 2)}</g>`;
+    const stand = f('M66 240h88l5 104-7 114h-27l-10-150-5-22-5 22-10 150H68l-7-114z', w.leg) + limb('M110 256v28', w.legBack, 2.500) + limb('M80 268l2 180M140 268l-2 180', w.legBack, 1.8)
+      + (w.bare ? '' : limb('M74 454h16M130 454h16', w.legBack, 12)) + f('M58 475q0-20 13-23h22v23z', w.shoe) + f('M162 475q0-20-13-23h-22v23z', w.shoe) + limb('M58 475h36M126 475h36', w.sole, 3.500) + (w.bare ? limb('M70 460l14 4M150 460l-14 4', '#3a1c0f', 2) : limb('M72 458h14M70 464h16M134 458h14M134 464h16', '#b9b3a8', 2));
+    const neck = f('M93 84h34l2 30q-19 20-38 0z', deep);
+    const body = w.behind + neck + w.torso(w) + w.waist;
+    const pocket = arm(161, 142, 178, 194, 158, 236);
+    const open = (x, y) => oval(x, y, 9.5, 11, skin) + limb(`M${x - 7} ${y - 6}l-6-12M${x - 3} ${y - 9}l-2-16M${x + 3} ${y - 9}l3-15M${x + 7} ${y - 4}l8-9`, skin, 6);
+    const climb = (held = '') => arm(140, 144, 160, 190, 188, 172, w.far) + held + fist(194, 168)
+      + limb('M98 250L88 334L58 444', w.legBack, 27) + shoe(56, 470) + limb('M118 252L166 306L158 382', w.leg, 28) + shoe(158, 405)
+      + `<g transform="translate(110 0) scale(.84 1) translate(-110 0)">${body}</g>` + arm(72, 144, 60, 196, 80, 234) + fist(82, 242) + head(114, 102, 3) + (w.neck && `<g transform="translate(4 1)">${w.neck}</g>`);
     return {
-      hello: `<g class="wave">${limb('M52 142L24 176', w.arm, 23)}${w.bare ? limb('M23 174L13 126', skin, 14) + limb('M25 176L23 168', w.arm, 23) : limb('M24 176L13 130', w.arm, 22)}<path d="M2 108l-6-15M8 104l-3-19M15 104l3-19M21 110l9-13" stroke="${skin}" stroke-width="6.5" stroke-linecap="round"/>${dot(12, 109, 12, skin)}</g>${legs}${w.behind}${w.body}${pocket}${face}${w.phones}`,
+      hello: `<g class="wave">${arm(59, 142, 26, 184, 17, 132)}${open(15, 118)}</g>${pocket}${stand}${body}${head(110, 102, -3)}${w.neck}`,
       climb: climb(),
-      coffee: climb('<g transform="translate(142 170)"><path d="M0-34h28v26q0 6-6 6H6q-6 0-6-6zM28-28h5q8 0 8 8t-8 8h-5" fill="#f4ead2"/><path d="M28-23h4q3 0 3 3t-3 3h-4z" fill="#4a1d14"/><path d="M3-34h22v4H3z" fill="#4a2a18"/><path class="steam" d="M9-42q-6-7 0-13t0-12M19-42q-6-7 0-13t0-12" fill="none" stroke="#fff9" stroke-width="3" stroke-linecap="round"/></g>' + limb('M146 164l12 2', skin, 12)),
-      // At the desk, from behind, headphones on
-      back: limb('M50 142L22 176L46 200', w.arm, 23) + limb('M110 142L138 176L114 200', w.arm, 23) + f('M66 84h28v36H66z', shade) + oval(46, 69, 6, 10, skin) + oval(114, 69, 6, 10, skin)
-        + f('M46 72q-7-19-3-33-4-17 11-27 9-15 34-14 25 1 31 21 5 20-5 53-2 15-16 21-18 6-36 0-14-7-16-21z', hair) + limb('M54 30q9-17 30-20M58 44q14-20 40-18M62 60q16-12 40-10M70 82q12 5 26 0', shine, 2.4)
-        + f('M41 140q2-19 23-23h32q21 4 23 23l-3 92q-36 8-72 0z', w.top) + f('M52 122q28-18 56 0 4 30-28 36-32-6-28-36z', w.far) + f('M62 124q18-10 36 0 0 18-18 22-18-4-18-22z', w.arm)
-        + limb('M42 62Q42-10 80-10T118 62', '#2a1d24', 6) + '<rect x="33" y="54" width="15" height="32" rx="7" fill="#e8553d"/><rect x="112" y="54" width="15" height="32" rx="7" fill="#e8553d"/>',
+      coffee: climb('<g transform="translate(188 176)"><path d="M0-32h25v24q0 6-6 6H6q-6 0-6-6zM25-27h4q8 0 8 8t-8 8h-4" fill="#f4ead2"/><path d="M25-22h3q3 0 3 3t-3 3h-3z" fill="#4a1d14"/><path d="M3-32h19v4H3z" fill="#4a2a18"/><path class="steam" d="M8-39q-6-7 0-13t0-12M17-39q-6-7 0-13t0-12" fill="none" stroke="#fff9" stroke-width="3" stroke-linecap="round"/></g>'),
       // The throwing arm turns at the shoulder
-      yard: `${legs}${lower('M39 186L45 212')}${limb('M52 142L38 184', w.arm, 23)}${dot(46, 221, 10, skin)}${w.behind}${w.body}${face}${w.phones}<g class="arm">${lower('M121 186L117 212')}${dot(117, 221, 10, skin)}${limb('M108 142L122 184', w.arm, 23)}</g>`,
+      yard: `${stand}${arm(59, 142, 47, 192, 50, 234)}${fist(50, 244)}${body}${head(110, 102, 3)}${w.neck}<g class="arm">${arm(161, 142, 173, 192, 170, 234)}${fist(170, 244)}</g>`,
       // Beside Toby in the Community garden
-      small: legs + limb('M52 142L37 184', w.arm, 23) + lower('M37 184L42 212') + dot(43, 221, 10, skin) + w.behind + w.body + pocket + face + w.phones,
+      small: `${pocket}${stand}${arm(59, 142, 47, 192, 50, 234)}${fist(50, 244)}${body}${head(110, 102)}${w.neck}`,
+      // At the desk, from behind, headphones on
+      back: arm(56, 144, 26, 196, 58, 216) + arm(164, 144, 194, 196, 162, 216) + neck + f('M88 112C74 121 58 123 49 132 42 142 48 164 54 186 59 210 60 232 59 252H161C160 232 161 210 166 186 172 164 178 142 171 132 162 123 146 121 132 112z', w.top) + f('M74 120q36-22 72 0 4 34-36 42-40-8-36-42z', w.far) + f('M86 122q24-12 48 0 0 22-24 28-24-6-24-28z', w.arm)
+        + rear(110, 102) + limb('M72 60Q70 0 110-1T148 60', '#2a1d24', 5) + cup(70, 66, 0, 14, 30) + cup(150, 66, 0, 14, 30),
     };
   };
   return { day: look(DAY), night: look(NIGHT) };

@@ -27,7 +27,7 @@ const ROOM = (day, glow) => {
     ${screen(336, [[0, 40, '#5cc3d4'], [12, 60, '#f3b43f'], [12, 34, '#eceef2'], [24, 70, '#8fb867'], [24, 46, '#ff7a5e'], [12, 28, '#5cc3d4'], [0, 18, '#eceef2']].map(([a, w, f], i) => r(352 + a, 204 + i * 11, w, 4.5, f)).join('') + [18, 34, 26, 48, 58].map((h, i) => r(446 + i * 11, 276 - h, 7, h, '#3f8f9c')).join(''))}
     <path d="M530 262h74l-6 56h-74z" fill="#c9ccd4"/><path d="M535 267h64l-5 46h-64z" fill="#1a2030"/><path d="M546 284h34M545 294h24" stroke="#8fb867" stroke-width="3"/><path d="M508 318h88l8 6H500z" fill="#e3e5ea"/>
     ${MUG(108, 324)}${r(250, 318, 104, 6, '#e3e5ea', 'rx="2"')}${r(40, 324, 580, 12, '#8a5530')}${r(40, 324, 580, 3, '#b07a4c')}${r(60, 336, 12, 106, '#2a1416')}${r(588, 336, 12, 106, '#2a1416')}
-    ${day ? `<g transform="translate(60 0)">${CHAIR}</g>` : `<g transform="translate(218 150) scale(1.15)">${ME.night.back}</g><g transform="translate(0 6)">${CHAIR}</g>`}`;
+    ${day ? `<g transform="translate(60 0)">${CHAIR}</g>` : `<g transform="translate(182 146) scale(1.17)">${ME.night.back}</g><g transform="translate(0 6)">${CHAIR}</g>`}`;
 };
 // Seen from behind, pulled up to the desk
 const CHAIR = `<path d="M310 398v26M310 424l-44 14M310 424l44 14M310 424v18" stroke="#17171b" stroke-width="8" stroke-linecap="round"/><path d="M258 384h104q8 0 6 10t-12 10h-92q-10 0-12-10t6-10z" fill="#24242a"/><path d="M260 318q50-14 100 0l-6 70q-44 10-88 0z" fill="#33333b"/><path d="M270 328q40-9 80 0M269 342q41-9 82 0M270 356q40-8 80 0M271 370q39-7 78 0" fill="none" stroke="#4d4d58" stroke-width="3"/>`;
