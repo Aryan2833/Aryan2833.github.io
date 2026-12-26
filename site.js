@@ -509,7 +509,7 @@ async function fetchIt(x) {
   const home = feet(), to = Math.max(home + 40, Math.min($('yard').clientWidth - 40, x)), far = to - home, ms = 350 + far * 2.2;
   $('woof').textContent = 'Go on, Toby!';
   // The ball hops to the raised hand, then the arm comes over and lets go
-  const box = me.getBoundingClientRect(), hx = box.left - $('yard').getBoundingClientRect().left + box.width * .6, hy = box.height * .9;
+  const box = me.getBoundingClientRect(), hx = box.left - $('yard').getBoundingClientRect().left + box.width * .77, hy = box.height * .86;
   me.classList.add('wind');
   await glide(380, k => put(home + (hx - home) * k, hy * k + Math.sin(k * Math.PI) * 24));
   me.classList.replace('wind', 'let');
