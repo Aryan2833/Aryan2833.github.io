@@ -17,14 +17,18 @@ const CONTENT = {
     music: ['music'],
   },
   // Repos the site already shows, or shouldn't list
-  skip: ['retro-rush', 'Aryan2833', 'Aryan2833.github.io'],
+  skip: ['retro-rush', 'greenpulse', 'phantom', 'Aryan2833', 'Aryan2833.github.io'],
 
   // Pages in learn/. site-tools/sync-courses.py copies them in from the course projects.
   courses: [
+    { id: 'field-to-front-door', title: 'Field to front door', about: 'How land becomes a home in Gujarat, from the 7/12 to the front door.', size: '19 chapters', art: 'door' },
+    { id: 'rain-or-shine', title: 'Rain or shine', about: 'The stock market and hedging, told through a small umbrella company. Ends with a game.', size: '27 chapters', art: 'rain' },
     { id: 'ground-up', title: 'Ground up', about: 'How a building gets built, from soil to keys. A house grows as you answer.', size: '23 chapters', art: 'build' },
     { id: 'notebook-to-app', title: 'Notebook to app', about: "Build the app you have in mind with AI tools, even if you've never coded.", size: '24 chapters', art: 'app' },
     { id: 'look-up', title: 'Look up', about: "Astronomy from an Ahmedabad terrace to the Big Bang, with a live map of tonight's sky.", size: '26 chapters', art: 'sky' },
     { id: 'twelve-houses', title: 'Twelve houses', about: 'Vedic astrology, one idea at a time, until you can read a whole chart.', size: '24 chapters', art: 'chart' },
+    // Opened from the real estate part of the room, so it has no card of its own
+    { id: 'plot-twist', title: 'Plot twist', card: false },
   ],
 
   // Tools in apps/, opened from their rooms. site-tools/sync-tools.py copies them in from their own projects.

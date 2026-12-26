@@ -174,6 +174,8 @@ function boot() {
   game.addEventListener('load', () => game.focus());
   $('screen').replaceChildren(game);
 }
+const shelved = [...$('screen').children];
+function eject() { if (game) { $('screen').replaceChildren(...shelved); game = null; } }
 $('boot').addEventListener('click', boot);
 document.querySelectorAll('[data-key]').forEach(b => {
   const send = type => game?.contentWindow.postMessage({ type, code: b.dataset.key }, '*');
@@ -397,10 +399,11 @@ for (const k of ['A', 'B']) {
   $('cue' + k).addEventListener('click', () => { play(k, false); d.turn = 0; $('deck' + k).querySelector('.disc').removeAttribute('transform'); });
   $('bass' + k).addEventListener('click', e => { d.low = !d.low; e.target.setAttribute('aria-pressed', d.low); levels(); });
   const disc = $('deck' + k).querySelector('.platter'); let from = null;
-  disc.addEventListener('pointerdown', e => { from = e.clientX; disc.setPointerCapture(e.pointerId); });
+  const along = e => $('flx').style.getPropertyValue('--r') === '90deg' ? e.clientY : e.clientX;
+  disc.addEventListener('pointerdown', e => { from = along(e); disc.setPointerCapture(e.pointerId); });
   disc.addEventListener('pointermove', e => { // dragging right pushes the track ahead, left holds it back
     if (from === null) return;
-    const dx = e.clientX - from; from = e.clientX; d.turn += dx * .6;
+    const dx = along(e) - from; from = along(e); d.turn += dx * .6;
     if (d.on) d.next -= dx * .0008; else disc.querySelector('.disc').setAttribute('transform', `rotate(${d.turn % 360})`);
   });
   for (const ev of ['pointerup', 'pointercancel']) disc.addEventListener(ev, () => { from = null; });
@@ -430,6 +433,54 @@ $('sync').addEventListener('click', () => { // the quieter deck follows the loud
 });
 function silence() { play('A', false); play('B', false); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) silence(); });
+
+// ---------- The PSP and the FLX4 on small screens ----------
+const stages = [$('psp'), $('flx')], phone = matchMedia('(max-height: 500px) and (pointer: coarse)');
+let full = null, asleep = [];
+function fit() {
+  for (const el of stages) {
+    const [w, h] = el.dataset.size.split(' ').map(Number), big = el === full, small = big || innerWidth <= 880 || phone.matches;
+    const W = el.clientWidth, H = el.clientHeight, turned = big && H > W;
+    const s = big ? Math.min((turned ? H : W) / w, (turned ? W : H) / h) : Math.min(W / w, phone.matches ? .8 : 2), mini = small && !big && (s < .8 || phone.matches);
+    el.classList.toggle('small', small); el.classList.toggle('mini', mini); el.querySelector('.rig').inert = mini;
+    for (const [k, v] of [['--w', w], ['--h', h], ['--s', s.toFixed(4)], ['--r', turned ? '90deg' : '0deg']]) el.style.setProperty(k, v);
+  }
+}
+function fill(el) {
+  full = el; el.classList.add('full'); el.closest('section').classList.add('on-top'); document.documentElement.classList.add('reading');
+  // Everything behind it sleeps until it's closed
+  for (let n = el; n !== document.body; n = n.parentElement) for (const x of n.parentElement.children) if (x !== n && !x.inert) { x.inert = true; asleep.push(x); }
+  history.pushState({ full: el.id }, ''); fit(); el.querySelector('.shut').focus();
+  if (el.id === 'psp') boot();
+}
+function shrink() {
+  if (!full) return;
+  const el = full; full = null; el.classList.remove('full'); el.closest('section').classList.remove('on-top'); document.documentElement.classList.remove('reading');
+  asleep.forEach(x => { x.inert = false; }); asleep = [];
+  silence(); eject(); fit(); el.querySelector('.open').focus({ preventScroll: true });
+}
+for (const el of stages) {
+  el.querySelector('.open').addEventListener('click', () => fill(el));
+  el.querySelector('.shut').addEventListener('click', () => history.back()); // the phone's own back button closes it too
+}
+// Browsers lose track of a slider that's drawn sideways, so full screen the finger's own position sets it
+document.querySelectorAll('#flx input').forEach(s => {
+  const upright = s.id !== 'fader';
+  const slide = e => {
+    const r = s.getBoundingClientRect(), turned = $('flx').style.getPropertyValue('--r') === '90deg';
+    const down = turned === upright ? null : (e.clientY - r.top) / r.height, across = (turned ? r.right - e.clientX : e.clientX - r.left) / r.width;
+    const long = Math.max(r.width, r.height), knob = 18 * $('flx').style.getPropertyValue('--s') / long;
+    const u = Math.min(1, Math.max(0, ((down ?? across) - knob / 2) / (1 - knob)));
+    s.value = +s.min + (s.classList.contains('vol') ? 1 - u : u) * (s.max - s.min);
+    s.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  s.addEventListener('touchstart', e => { if (full) e.preventDefault(); }, { passive: false });
+  s.addEventListener('pointerdown', e => { if (full) { s.setPointerCapture(e.pointerId); slide(e); } });
+  s.addEventListener('pointermove', e => { if (full && s.hasPointerCapture(e.pointerId)) slide(e); });
+});
+addEventListener('popstate', shrink);
+addEventListener('keydown', e => { if (e.key === 'Escape' && full && !game) history.back(); });
+addEventListener('resize', fit); fit();
 
 // ---------- The hour in Ahmedabad, and rain on the roof ----------
 // The house follows the clock there, day from 6 am to 7 pm, until a visitor flips the switch.
@@ -529,13 +580,15 @@ put(feet()); addEventListener('resize', () => { if (!busy) put(feet()); });
 
 // ---------- Courses open over the house, each at its own #name ----------
 const ART = {
+  door: '<rect width="280" height="150" fill="#f6c667"/><path d="M0 92q70-26 140-8t140-10v76H0z" fill="#6f9e4f"/><path d="M0 116l86-26M0 134l112-40M24 150l114-52M74 150l80-50" stroke="#4d7a39" stroke-width="5"/><path d="M178 58h70v72h-70z" fill="#fdf6e0"/><path d="M168 60l45-34 45 34z" fill="#a4532f"/><path d="M201 86h24v44h-24z" fill="#2c6f86"/><circle cx="220" cy="109" r="2.500" fill="#f3b43f"/><path d="M196 150l8-20h18l16 20z" fill="#c99a5b"/><g transform="rotate(-8 62 46)"><path d="M34 14h54v66H34z" fill="#fdf6e0"/><path d="M42 40h38M42 50h38M42 60h26" stroke="#c9a877" stroke-width="4"/><text x="61" y="33" text-anchor="middle" font-size="17" font-weight="700" fill="#a4532f">7/12</text></g>',
+  rain: '<rect width="280" height="150" fill="#2f5f86"/><path d="M0 0h140v150H0z" fill="#ffc933"/><path d="M168 24l-8 20M204 14l-8 20M246 26l-8 20M226 62l-8 20M262 78l-8 20M252 116l-8 20M196 112l-8 20" stroke="#9cc7e2" stroke-width="5" stroke-linecap="round"/><path d="M20 116l26-22 22 12 30-36" fill="none" stroke="#a4532f" stroke-width="6" stroke-linejoin="round"/><path d="M76 78a64 60 0 0 1 128 0q-11-12-21 0-11-12-22 0-10-12-21 0-11-12-21 0-11-12-22 0-10-12-21 0z" fill="#c81e6a"/><path d="M140 18v-8M140 74v48q0 12 11 12t11-12" fill="none" stroke="#2a1416" stroke-width="6" stroke-linecap="round"/>',
   build: '<rect width="280" height="150" fill="#8fc9d6"/><path d="M0 128h280v22H0z" fill="#a4532f"/><path d="M60 128V62h96v66z" fill="#f4ead2"/><path d="M60 62h96v8H60zM60 92h96v7H60z" fill="#b9a789"/><path d="M72 74h18v14H72zM100 74h18v14h-18zM72 104h18v14H72zM124 102h18v26h-18z" fill="#2c6f86"/><path d="M206 128V24M176 34h84M206 24l-30 10M206 24l54 10" stroke="#f3b43f" stroke-width="6" fill="none"/><path d="M188 34v34" stroke="#2a1416" stroke-width="2"/><path d="M174 68h28v12h-28z" fill="#b32639"/>',
   app: '<rect width="280" height="150" fill="#6a2f63"/><path d="M40 30l74-8 10 100-74 8z" fill="#fdf6e0"/><path d="M52 48l50-5M54 64l36-4M56 80l46-5M58 96l28-3" stroke="#d98ba0" stroke-width="5"/><path d="M128 74h30m-10-10l12 10-12 10" stroke="#f3b43f" stroke-width="6" fill="none"/><rect x="176" y="18" width="66" height="116" rx="10" fill="#2a1416"/><rect x="182" y="28" width="54" height="94" fill="#7fd0c4"/><rect x="188" y="36" width="42" height="22" fill="#fdf6e0"/><rect x="188" y="64" width="42" height="14" fill="#e8553d"/><rect x="188" y="84" width="19" height="28" fill="#f3b43f"/><rect x="211" y="84" width="19" height="28" fill="#fdf6e0"/>',
   sky: '<rect width="280" height="150" fill="#101f3d"/><path d="M30 60h2M70 26h3M120 48h2M250 90h2M160 20h3M100 92h2M36 100h3M200 100h2" stroke="#f4ecd4" stroke-width="3"/><circle cx="196" cy="58" r="30" fill="#f0cf8a"/><path d="M196 28a30 30 0 0 1 0 60 40 40 0 0 0 0-60" fill="#c99a55"/><ellipse cx="196" cy="58" rx="52" ry="12" fill="none" stroke="#d98ba0" stroke-width="6" transform="rotate(-16 196 58)"/><path d="M0 126h280v24H0z" fill="#6b2f1f"/><path d="M74 126l12-34 12 34M86 92v34" stroke="#f4ead2" stroke-width="4" fill="none"/><path d="M58 92l52-30 8 13-52 30z" fill="#f3b43f"/>',
   chart: '<rect width="280" height="150" fill="#b32639"/><path d="M85 20h110v110H85z" fill="#fdf6e0"/><path d="M85 20h110v110H85zM85 20l110 110M195 20L85 130M140 20l55 55-55 55-55-55z" fill="none" stroke="#b32639" stroke-width="4"/><circle cx="140" cy="50" r="9" fill="#f3b43f"/><circle cx="113" cy="75" r="7" fill="#3f8f9c"/><circle cx="168" cy="106" r="6" fill="#e8553d"/>',
 };
 const courses = CONTENT.courses;
-$('courses').innerHTML = courses.map(c => `<li><a href="learn/${esc(c.id)}/index.html" data-course="${esc(c.id)}"><svg viewBox="0 0 280 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[c.art] || ''}</svg><div><b>${esc(c.title)}</b><span>${esc(c.about)}</span><small>${esc(c.size)}</small></div></a></li>`).join('');
+$('courses').innerHTML = courses.filter(c => c.card !== false).map(c => `<li><a href="learn/${esc(c.id)}/index.html" data-course="${esc(c.id)}"><svg viewBox="0 0 280 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[c.art] || ''}</svg><div><b>${esc(c.title)}</b><span>${esc(c.about)}</span><small>${esc(c.size)}</small></div></a></li>`).join('');
 $('courses').addEventListener('click', e => {
   const a = e.target.closest('a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
   e.preventDefault(); location.hash = a.dataset.course;
@@ -547,7 +600,10 @@ function route() {
   if (c) {
     from = c.room; silence(); if (!box.open) box.showModal();
     document.documentElement.classList.add('reading'); $('rtitle').textContent = c.title;
-    $('page').replaceChildren(Object.assign(document.createElement('iframe'), { src: c.src, title: c.title }));
+    const page = Object.assign(document.createElement('iframe'), { src: c.src, title: c.title });
+    // Field to front door and Plot twist link to each other, so the name on the bar follows
+    page.addEventListener('load', () => { const at = pages.find(x => page.contentWindow.location.pathname.includes(`/${x.id}/`)); if (at) $('rtitle').textContent = page.title = at.title; });
+    $('page').replaceChildren(page);
   } else if (box.open) {
     box.close(); $('page').replaceChildren(); document.documentElement.classList.remove('reading');
   }

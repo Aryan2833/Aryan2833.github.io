@@ -18,7 +18,6 @@ a{color:inherit}
 .btn:active{transform:translateY(2px)}
 .line{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
 :focus-visible{outline:3px solid #ffd24a;outline-offset:3px}
-.tag{font:700 15px/1 Mukta,sans-serif;padding:6px 10px;border-radius:5px;background:var(--ink);color:var(--pale)}
 .note{display:grid;gap:18px;justify-items:start}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
 .top{align-items:end;margin-bottom:44px}
@@ -87,7 +86,7 @@ header{position:relative;color:#fff;background:linear-gradient(#101f3a,#1f4a63 4
 .learning{background:#dc8658}
 .learning .btn{--b:#23483c}
 .learning .line{--t:inherit;background:none}
-.courses{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:84px}
+.courses{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-bottom:84px}
 .courses a{display:flex;flex-direction:column;height:100%;background:var(--pale);text-decoration:none;border-radius:10px;overflow:hidden;box-shadow:0 7px 0 #b55a2b;transition:transform .15s}
 .courses a:hover{transform:translateY(-6px)}
 .courses svg{display:block;width:100%}
@@ -99,12 +98,11 @@ header{position:relative;color:#fff;background:linear-gradient(#101f3a,#1f4a63 4
 #reader[open]{display:flex;flex-direction:column}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px}
 .bar b{font:400 22px/1.1 "Yatra One",serif}
-.bar .btn{white-space:nowrap;min-height:44px;font-size:18px;padding:8px 16px}
+.bar .btn{white-space:nowrap;flex-shrink:0;min-height:44px;font-size:18px;padding:8px 16px}
 #page{flex:1;min-height:0}#page iframe{width:100%;height:100%;border:0;display:block;background:#fff}
 .reading{overflow:hidden}
 .learning .big{min-height:2.4em}
 #plot{width:100%;display:block}
-@media(min-width:881px){.soon #plot{grid-column:2;grid-row:1/3}.soon{row-gap:36px!important}.soon .note:first-child{align-self:end}.soon .note:last-child{align-self:start}}
 #plot .st{opacity:0;transform:translateY(-22px);transition:opacity .35s,transform .45s cubic-bezier(.3,1.5,.5,1)}
 #plot .st.on{opacity:1;transform:none}
 
@@ -260,8 +258,6 @@ footer .line{--t:#fff;background:none}
 
 @media(max-width:1000px){.courses{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:880px){
- .decks{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}
- .mixer{grid-column:1/-1;order:3}#mixnote{min-height:3.8em}
  .hero{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:36px;min-height:0}
  .hello{padding:0;position:relative}
  .hello .row{flex-direction:column;align-items:flex-start}
@@ -274,17 +270,9 @@ footer .line{--t:#fff;background:none}
  #orrery text{font-size:20px}
  #house{width:calc(100% + 24px);margin-inline:-12px}
  #house text{font-size:34px;stroke-width:8px}
- .device{--k:clamp(38px,12.4vw,54px);grid-template-columns:auto auto;justify-content:space-between;padding:16px 14px 14px;border-radius:34px;gap:18px 6px}
- .screen{grid-column:1/-1;grid-row:1;border-width:5px}.nub{display:none}
  .community{min-height:1290px;padding-bottom:470px}
  .shelf{height:270px}.shelf i:nth-of-type(n+9){display:none}
  .flight{max-width:340px}
- .decks{padding:16px 10px 20px;gap:20px 12px}
- .deck h3{font-size:22px}.jog{grid-template-columns:minmax(0,1fr) 40px;gap:4px}.decks .slide input{width:40px!important;height:112px!important}.decks output{font-size:16px}
- .under{grid-template-columns:minmax(0,1fr);gap:12px}.go{display:flex;justify-content:space-around}.go button{width:56px;height:56px}
- .hits{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.hits button{min-height:46px}
- .laptop{width:94%;padding:10px 12px}.decks .vol{height:110px!important}
- .fade{gap:8px}
  .film{aspect-ratio:16/10}
  .pulled{gap:16px}#cover{width:96px}.books p b{font-size:25px}
  .card{padding:12px;font-size:16px;min-height:200px}
@@ -319,3 +307,27 @@ footer .line{--t:#fff;background:none}
 #house .mine{font-size:20px}
 #car{position:absolute;left:0;bottom:4px;width:29%;z-index:2;overflow:visible}
 @media(max-width:880px){#car{left:4px;bottom:12px;width:min(230px,58vw)}.hero{padding-bottom:78px}.street{height:84px}#house .mine{font-size:24px}#desk{order:2}}
+
+/* On small screens the PSP and the FLX4 keep their real, wide shape: drawn at one size and scaled to fit.
+   Where that makes the buttons too small to press, a tap fills the screen with it, sideways on an upright phone. */
+.open,.shut{display:none}
+.small{position:relative;height:calc(var(--h)*var(--s)*1px)}
+.small .rig{position:absolute;left:50%;top:50%;width:calc(var(--w)*1px);height:calc(var(--h)*1px);transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(var(--s))}
+#psp.small{margin-bottom:26px}
+.keys span{display:none}.small .keys span{display:block;font:700 16px/36px Mukta,sans-serif;color:#b9bdc9}
+.small .device{--k:56px;height:366px;margin-top:14px;padding:20px 34px 10px;gap:12px 14px;border-radius:130px/50%;align-content:center}
+.small .laptop{width:580px;height:78px;padding:6px 14px;border-width:7px 7px 3px;grid-template-columns:minmax(0,1fr) 210px;align-items:center;gap:16px}
+.small #mixnote{font-size:17px;min-height:0}
+.small .decks{height:378px;padding:14px 18px;gap:16px;grid-template-columns:minmax(0,1fr) 172px minmax(0,1fr)}
+.small .deck{gap:8px}.small .deck h3{font-size:22px}.small .jog{grid-template-columns:minmax(0,1fr) 48px;gap:10px}
+.small .platter{width:184px;margin:auto}.small .slide{gap:4px}.small .slide input{height:122px!important}
+.small .under{grid-template-columns:54px minmax(0,1fr);gap:12px}.small .go{gap:6px}.small .go button{width:54px;height:54px}.small .hits{gap:6px}.small .hits button{min-height:54px;font-size:14px}
+.small .mixer{gap:6px;padding:10px 8px 8px}.small .strip{gap:26px}.small .ch{gap:4px}.small .knob{width:46px;height:46px}.small .vol{height:104px!important}
+.mini #boot{display:none}
+.mini .open{display:block;position:absolute;inset:0;margin:auto;width:max-content;height:52px;box-shadow:0 4px 18px #0009}
+#flx .open{--b:#f0b03a;--t:#2a1416}
+.on-top{z-index:50}
+.full{position:fixed;inset:0;height:auto;margin:0!important;background:#2c1526;touch-action:none}
+#flx.full{background:#3a2412}.full *{touch-action:none!important}
+.full .shut{display:block;position:absolute;top:8px;right:8px;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:#fdeec0;cursor:pointer}
+.shut::before,.shut::after{content:"";position:absolute;left:12px;top:22px;width:24px;height:4px;border-radius:2px;background:#2a1416;transform:rotate(45deg)}.shut::after{transform:rotate(-45deg)}

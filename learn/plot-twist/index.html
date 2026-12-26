@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plot twist</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@600;800&family=Mukta+Vaani:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--wall:#0c5a58;--deep:#083f40;--paper:#f2f7e6;--ink:#12302f;--red:#cf1f2d;--gold:#ffbb24;--pale:#eafaf0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--wall);color:var(--pale);font:17px/1.5 "Mukta Vaani","Nirmala UI",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+h1,h2,h3,.act button,.go,.num{font-family:"Baloo Bhai 2","Mukta Vaani",sans-serif;font-weight:800;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{width:min(1180px,100% - 32px);margin-inline:auto}
+header{background:var(--deep)}
+header .wrap{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center;padding-block:12px}
+h1{font-size:32px;margin-right:auto}
+.tally{display:flex;gap:22px;font-size:15px}
+.tally b{font-size:19px;margin-left:4px}
+#dots{display:flex;gap:6px}
+#dots i{width:22px;height:8px;border-radius:4px;background:#ffffff33}
+#dots .on{background:#fff}#dots .ok{background:var(--gold)}#dots .no{background:#ff8b8b}
+main{padding-block:22px 48px}
+.deal{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,10fr);gap:0 32px;align-items:start}
+.left{display:grid;gap:16px}
+.scene{border-radius:14px;overflow:hidden;background:#8fd0d6}
+.scene svg{display:block;width:100%}
+.pitch{display:grid;gap:10px}
+.pitch h2{font-size:30px}
+.say{background:#fff;color:var(--ink);border-radius:14px;padding:12px 16px;font-size:18px;position:relative}
+.say:before{content:"";position:absolute;top:-11px;right:19%;border:12px solid transparent;border-top:0;border-bottom-color:#fff}
+.facts{display:flex;flex-wrap:wrap;gap:4px 26px}
+.facts b{font-family:"Baloo Bhai 2",sans-serif;font-size:21px}
+.paper{background:var(--paper);color:var(--ink);padding:18px 18px 14px;border-radius:3px;box-shadow:0 14px 0 -6px #0000002e;position:relative}
+.paper:before{content:"";position:absolute;top:-11px;left:50%;width:96px;height:24px;margin-left:-48px;border-radius:6px;background:linear-gradient(#c9d3d4,#8b9a9c)}
+.paper h3{font-size:25px;padding-top:6px}
+.paper>p{font-size:15px;color:#3c5a55;margin-bottom:8px}
+.r{border-top:1.5px solid #a9bfa8}
+.r>button{width:100%;min-height:52px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:12px;text-align:left;align-items:center;background:none;border:0;padding:7px 4px;position:relative}
+.r>button:hover{background:#dfeccb}
+.r small{display:block;font-size:14px;line-height:1.25;color:#3c5a55}
+.r .k{line-height:1.25;font-weight:600}
+.r .v{font-weight:700;font-size:18px;line-height:1.3}
+.ring{position:absolute;inset:-5px -16px;width:calc(100% + 32px);height:calc(100% + 10px);pointer-events:none;overflow:visible;z-index:1}
+.ring path{fill:none;stroke:var(--red);stroke-width:3.5;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.why{background:#dfeccb;padding:12px 14px;display:grid;gap:10px;justify-items:start;font-size:16px;margin-bottom:8px}
+.why button{min-height:44px;border-radius:8px;border:2px solid var(--red);background:none;color:var(--red);font-weight:700;padding:4px 14px}
+.why button[aria-pressed=true]{background:var(--red);color:#fff}
+.act{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.act button,.go{min-height:56px;border:0;border-radius:10px;font-size:19px;padding:8px 10px;background:#fff;color:var(--ink)}
+.act button:hover,.go:hover{filter:brightness(.94)}
+.act button:active,.go:active{transform:translateY(2px)}
+.go{background:var(--gold);padding-inline:24px;justify-self:start}
+.out{background:#fff;color:var(--ink);border-radius:14px;padding:18px;display:grid;gap:12px}
+.out h2{font-size:28px}
+.out .loss{font-family:"Baloo Bhai 2",sans-serif;font-weight:800;font-size:40px;line-height:1;color:var(--red)}
+.out .loss.z{color:#0c6b48}
+.rule{background:var(--gold);padding:12px 14px;border-radius:8px;font-weight:600}
+.src{font-size:15px;color:#3c5a55}.src a{color:inherit}
+.bill{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.bill>div{display:grid;gap:18px}
+.bill h2,.end h2{font-size:clamp(34px,4.6vw,50px)}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pick button{background:var(--deep);border:2px solid #ffffff55;border-radius:10px;padding:12px;text-align:left;min-height:64px;line-height:1.3}
+.pick button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.pick b{display:block;font-family:"Baloo Bhai 2",sans-serif;font-size:24px}
+.sum{background:var(--paper);color:var(--ink);padding:22px;border-radius:3px}
+.sum div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1.5px solid #a9bfa8}
+.sum div:last-of-type{font-family:"Baloo Bhai 2",sans-serif;font-weight:800;font-size:30px;line-height:1.2}
+.end{display:grid;gap:26px}
+.end li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:6px 24px;padding:12px 0;border-top:1px solid #ffffff44;list-style:none}
+.end li b{font-family:"Baloo Bhai 2",sans-serif;font-size:21px;line-height:1.2}
+.big{display:flex;flex-wrap:wrap;gap:14px 48px}
+.big .num{font-size:54px;display:block}
+footer{background:var(--deep);font-size:15px;padding-block:18px}
+@media(prefers-reduced-motion:no-preference){
+.ring{animation:d .25s ease-out both}@keyframes d{from{opacity:0;transform:scale(.94)}}
+#man{animation:b 3s ease-in-out infinite}@keyframes b{50%{transform:translateY(4px)}}}
+@media(max-width:820px){
+.deal{grid-template-columns:minmax(0,1fr);gap:18px}.left{display:contents}
+.scene{order:1}.pitch{order:2}.paper{order:3;margin-top:8px}#act{order:4}
+.ask{position:sticky;bottom:0;background:var(--wall);padding-block:10px;z-index:3}
+.act button{font-size:17px}
+.bill,.end li{grid-template-columns:minmax(0,1fr)}
+h1{font-size:27px}.pitch h2{font-size:27px}main{padding-top:14px}}
+.note{background:#ffe7b0;color:#12302f;font-size:16px;line-height:1.4}.note summary{cursor:pointer;padding-block:11px;min-height:44px}.note summary u{text-underline-offset:3px}.note ul{margin:0;padding:0 0 14px 20px;max-width:80ch;display:grid;gap:7px}
+</style></head><body>
+<header><div class="wrap"><h1>Plot twist</h1><div id="dots" aria-hidden="true"></div>
+<div class="tally"><span>Right calls<b id="tc">0</b></span><span>Money lost<b id="tl">₹0</b></span></div></div></header>
+<details class="note" id="note"><summary class="wrap"><b>For learning only, not legal or tax advice.</b> No Gujarat property advocate has checked this. <u>See what is unconfirmed</u></summary><div class="wrap"><ul><li><b>The fee waiver for women.</b> It is in the state's fee table, as quoted in a 2016 government audit. Property websites say it still applies. Ask the sub-registrar before you count on it.</li><li><b>New tenure land.</b> A 2025 state decision reportedly eased the rules. The order itself has not been read.</li><li><b>Jantri values.</b> The figures here are made up for the lesson. Look up a real plot on GARVI, or ask the sub-registrar.</li></ul></div></details>
+<main class="wrap" id="app"></main>
+<footer><div class="wrap">Case study 1: reading the 7/12. New to this? Start with <a href="../field-to-front-door/" style="color:inherit">Field to front door</a>. People, villages and plots are made up, and the record is simplified. Rules checked 26 December 2026. For a real purchase, have a property advocate check the title.</div></footer>
+<script>
+{
+const $=s=>document.querySelector(s), app=$('#app');
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const lakh=n=>n?'₹'+(n/1e5)+' lakh':'₹0';
+const T63='https://www.legitquest.com/act/gujarat-tenancy-and-agricultural-lands-laws-amendment-act-2015/4B21';
+// What each line of the record means. Shown when the player taps it.
+const HELP={
+ land:'Which piece of land this is. It must match the seller\'s papers and the ground you are standing on, including any sub-division.',
+ area:'Written as hectare, are, square metre. So 0.02.00 is 2 ares, or 200 sq m. Compare it with the area you are being sold.',
+ tenure:'Old tenure (juni sharat) can generally be sold freely. New tenure (navi sharat) came with conditions, and a sale usually needs the Collector\'s permission and often a premium.',
+ use:'What the land may be used for. Farm land in Gujarat can\'t simply be sold to someone who isn\'t a farmer. NA means non-agricultural, which anyone resident in India can buy.',
+ who:'Everyone who holds this land. Each of them has to sign the sale deed.',
+ other:'Loans, court cases, leases and other claims on the land. "Nil" is what you hope to read. A claim that was removed is history, not a problem.',
+ entry:'The last change to the record, from the mutation register (Village Form 6). Every name and claim traces back to an entry number.'};
+const LAB={land:['Survey number','સર્વે નંબર'],area:['Area','ક્ષેત્રફળ'],tenure:['Tenure','જૂની / નવી શરત'],use:['Use','ઉપયોગ'],who:['Holders','ખાતેદાર'],other:['Other rights','બીજા હક અને બોજા'],entry:['Last entry','નોંધ નંબર']};
+const NA='Non-agricultural, residential',OLD='Old tenure';
+const D=[
+{name:'The one by the neem tree',art:'neem',price:26e5,size:180,seller:'Hasmukh Rana',
+ say:'"Owner is moving to Canada, so he wants a quick sale. Give him a token of ₹2 lakh today and it\'s yours."',
+ p:{land:'212/1',area:'0.01.80',tenure:OLD,use:NA,who:'Hasmukh Rana',other:'Bank charge, ₹18,00,000 (entry 4127)',entry:'4127, March 2024'},
+ bad:['other'],ok:['fix'],
+ buy:[18e5,'The bank came with the plot','Hasmukh\'s loan is secured on the land, not on Hasmukh. He is in Toronto. The bank\'s ₹18 lakh claim is still here, and so are you.'],
+ fix:[0,'The loan gets cleared first','You ask for the loan to be paid off from the sale money, a release from the bank, and the charge taken off the record before you register. Dull, normal, and it saves the deal.'],
+ walk:[0,'Safe, but you left a good plot','Nothing lost. But a bank loan is the most fixable thing on a land record: pay it off, get the release, have the charge removed.'],
+ rule:'A loan on the record stays with the land until the bank releases it and the record says so.',src:['How charges are shown and removed','https://www.taxaj.com/learn/7-12-utara-anyror-gujarat-land-records-mutation/']},
+{name:'The family plot',art:'house',price:27e5,size:200,seller:'Mahesh Solanki',
+ say:'"Mahesh handles everything for the family. His sisters live in Surat, they never even come here. Just his signature is enough."',
+ p:{land:'88/3',area:'0.02.00',tenure:OLD,use:NA,who:'Mahesh Solanki, Rekha Solanki, Bhavna Solanki',other:'Nil',entry:'2960, inheritance, June 2021'},
+ bad:['who','entry'],ok:['fix'],
+ buy:[18e5,'You bought one third of a plot','Mahesh could only sell his own share. Rekha and Bhavna still hold the other two thirds, and they have just heard about the sale.'],
+ fix:[0,'All three sign','You ask for Rekha and Bhavna on the deed too. They come up from Surat, sign, and the sale is clean. It also qualifies for the quicker record update, which needs every holder\'s signature.'],
+ walk:[0,'Safe, but it was two signatures away','Nothing lost. Shared family land is common, and it sells fine once every holder signs the deed.'],
+ rule:'Count the names on the record, then count the signatures on the deed. They must match.',src:['Same-day record update: the conditions (Gujarat Ordinance 1 of 2026)','https://prsindia.org/files/bills_acts/bills_states/gujarat/2026/Ord1of2026GJ.pdf']},
+{name:'The unbelievable bargain',art:'cotton',price:9e5,size:2000,seller:'Jivan Thakor',
+ say:'"Ten times the land at a third of the price! NA is in process. Everyone buys on a power of attorney first. Pay today, before someone else does."',
+ p:{land:'341',area:'0.20.00',tenure:'New tenure',use:'Agricultural, cotton',who:'Jivan Thakor',other:'Nil',entry:'1874, grant, 1998'},
+ bad:['use','tenure'],ok:['walk','fix'],
+ buy:[15e5,'The sale doesn\'t count','You aren\'t a farmer, so you needed the Collector\'s permission to buy farm land. If the transfer is found invalid, the penalty is three times the land\'s jantri value: 3 × ₹5 lakh here. The land goes back too.'],
+ fix:[0,'Fine, if you pay nothing until then','You ask for the NA order and the Collector\'s permission in your hand first. Kantibhai stops calling. "In process" means it is still farm land today.'],
+ walk:[0,'The best deal you never did','Two permissions were missing and neither is in your control. "In process" means it is still farm land today.'],
+ rule:'If you are not a farmer, the word to look for is NA, on an order you can hold. Not "in process".',src:['The penalty: section 63AD, 2015 amendment',T63]},
+{name:'The one with the view',art:'lake',price:24e5,size:220,seller:'Dinesh Vora',
+ say:'"Lake view at this price? There was some small family matter, very old, finished long ago. Don\'t even think about it."',
+ p:{land:'56/2',area:'0.02.20',tenure:OLD,use:NA,who:'Dinesh Vora',other:'Civil suit 214/2024 pending',entry:'5203, court notice, August 2024'},
+ bad:['other','entry'],ok:['walk'],
+ buy:[24e5,'Your savings are in court','You own a lake view and a lawsuit. Until the case ends you may not be able to build, borrow against it or sell, and you could lose the land itself.'],
+ fix:[0,'You can\'t fix this one with a phone call','A loan can be paid and a sister can sign. A court case ends when the court says so, which could take years. You lost no money, but the call was to walk.'],
+ walk:[0,'You kept your ₹24 lakh','The record says pending. The broker says finished. When the two disagree, believe the record.'],
+ rule:'Some problems are fixed with a payment or a signature. A pending case is not one of them.',src:['Red flags on a 7/12','https://www.taxaj.com/learn/7-12-utara-anyror-gujarat-land-records-mutation/']},
+{name:'The boring one',art:'tea',price:28e5,size:200,seller:'Nayna Parmar',
+ say:'"This one? Honestly, nothing special. Tea stall on the corner. The price is the price. Shall I show you something more exciting?"',
+ p:{land:'119/4',area:'0.02.00',tenure:OLD,use:NA,who:'Nayna Parmar',other:'Nil. Bank charge of 2014 removed by entry 3980',entry:'3980, charge removed, May 2019'},
+ bad:[],ok:['buy'],
+ buy:[0,'You found your plot','One holder, and she is the one selling. Old tenure, NA, nothing pending. The 2014 loan was paid and taken off the record, which is exactly how it should look.'],
+ fix:[0,'There was nothing left to fix','The 2014 bank charge was already removed in 2019. A cleared loan is a good sign: someone finished the paperwork.'],
+ walk:[0,'You walked away from the good one','Nothing lost, but this was the clean record. The 2014 bank charge was removed in 2019, so it no longer matters.'],
+ rule:'A good plot has a boring record. The next step is an advocate\'s title search going back about 30 years.',src:['The title trace and other checks','https://cityprop.co.in/blog/buying-land-gujarat-checklist/']}];
+
+const fresh=()=>({i:0,open:null,mark:null,res:[],base:null,name:'any'});
+let S=fresh();
+const KEY='plot-twist-1';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+self.claude?.hot?.snapshot?.(()=>S);
+
+/* ---------- drawing ---------- */
+const tree=(x,y,s,c='#1f7a4d',d='#155c3b')=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-7 0Q-3-40-9-70L8-70Q4-40 9 0Z" fill="#6b4430"/><path d="M-62-86C-74-120-44-150-18-146C-4-176 46-168 50-138C84-134 82-88 54-80C30-62-46-60-62-86Z" fill="${c}"/><path d="M-62-86C-46-60 30-62 54-80C70-86 76-100 74-114C50-88-20-84-62-86Z" fill="${d}"/></g>`;
+const ART={
+neem:()=>tree(150,268,1.25)+`<path d="M236 262h200v-34h-200z" fill="#e8d3b0"/><path d="M236 262h200v-9h-200z" fill="#c9ad83"/><path d="M330 262v-46h40v46z" fill="#2f6f8f"/>`,
+house:()=>`<path d="M70 268V170h230v98z" fill="#f4e3c4"/><path d="M230 268V170h70v98z" fill="#dcc296"/><path d="M52 174l28-42h210l28 42z" fill="#c2492f"/><path d="M52 174h266l-6-9H58z" fill="#8f301f"/><path d="M96 268v-62h34v62zM168 268v-62h34v62zM244 268v-62h34v62z" fill="#1d6d72"/><path d="M92 206h42v-6H92zM164 206h42v-6h-42zM240 206h42v-6h-42z" fill="#fff"/>`+tree(372,262,.8),
+cotton:()=>{let o='';for(let r=0;r<4;r++)for(let c=0;c<11-r;c++){const x=22+c*(44+r*7)+(r%2)*18,y=262+r*36,s=.6+r*.2;o+=`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-16 8Q0-26 16 8Z" fill="#2c7d3f"/><circle cx="-6" cy="-5" r="6" fill="#fff"/><circle cx="7" cy="-1" r="6" fill="#f1f1ea"/></g>`}return o},
+lake:()=>`<path d="M0 226Q150 214 330 226T640 222V270Q420 286 220 268T0 276Z" fill="#3f9fc4"/><path d="M40 240h110M220 250h130M80 260h70M420 244h90" stroke="#bfe8f2" stroke-width="4" stroke-linecap="round"/><path d="M250 236q26 12 56 0l-8 13h-40z" fill="#7a3a26"/><path d="M278 234v-46l26 40z" fill="#fff"/>`+tree(60,268,.9),
+tea:()=>`<path d="M80 270v-96h170v96z" fill="#2b7f86"/><path d="M80 270v-40h170v40z" fill="#1c5e66"/><path d="M62 178l16-32h174l16 32z" fill="#fff"/><path d="M62 178l16-32h22l-8 32zM126 178l4-32h24l0 32zM184 178l-4-32h24l8 32zM240 178l-12-32h24l16 32z" fill="#e2512f"/><text x="165" y="216" text-anchor="middle" font-family="Baloo Bhai 2" font-weight="800" font-size="34" fill="#fff">ચા</text><path d="M150 230h34l-4 0q0-14-14-14t-12 14z" fill="#c9d3d4"/>`+tree(330,264,.7)};
+const SKY={neem:['#69c3d4','#d6f0dc'],house:['#f59a52','#ffe0a3'],cotton:['#38a8dc','#c9eef4'],lake:['#e2688a','#ffd0a0'],tea:['#86c5cc','#e4efdc']};
+const man=m=>`<g id="man"><path d="M448 420c-6-86 18-126 62-136h42c46 10 72 50 72 136z" fill="#fff"/><path d="M560 284c42 14 66 54 64 136h-46c4-60-2-100-18-136z" fill="#d5dfdc"/><path d="M470 300c16-10 30-14 42-16l18 60 20-60c14 2 26 6 38 14l10 122h-52l-16-60-18 60h-54z" fill="#8c2f45"/><path d="M588 298c-12-8-24-12-38-14l-20 60 16 76h52z" fill="#6e2034"/><path d="M510 288v-30h42v30l-22 24z" fill="#a9683f"/><path d="M484 196c0-46 22-66 48-66s48 20 48 66c0 44-22 72-48 72s-48-28-48-72z" fill="#c98553"/><path d="M556 138c16 10 24 28 24 58 0 44-22 72-48 72 24-20 34-70 24-130z" fill="#b06f42"/><path d="M480 196c-8-62 24-80 56-78 36 0 56 26 48 78-6-24-14-38-30-44-22 8-46 6-58-2-8 10-14 24-16 46z" fill="#20201f"/><path d="M490 184h38v14q-4 14-18 14t-20-16zM538 184h38v12q-4 16-20 16t-18-14z" fill="#141c24"/><path d="M488 186h90" stroke="#141c24" stroke-width="4"/><path d="M496 190l12 0-8 12z" fill="#6fa4b8"/><path d="M510 230c8-10 18-8 23-3 5-5 15-7 23 3-10 6-18 4-23 0-5 4-13 6-23 0z" fill="#20201f"/>${m==='sad'?'<path d="M520 250q13-9 26 0" stroke="#5d2a1c" stroke-width="4" fill="none" stroke-linecap="round"/>':'<path d="M516 240q17 18 34 0z" fill="#fff"/>'}${m==='sad'?'':'<path d="M462 330c-30 4-50-14-62-40l16-8c14 18 30 24 50 16z" fill="#fff"/><path d="M416 284c-6-12-18-14-30-22-4-4 2-8 8-6l10 4-8-18c-2-6 6-8 9-2l18 36z" fill="#c98553"/>'}</g>`;
+const scene=(k,m)=>`<svg viewBox="0 0 640 420" role="img" aria-label="Kantibhai the broker showing a plot marked out with string"><defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="${SKY[k][0]}"/><stop offset="1" stop-color="${SKY[k][1]}"/></linearGradient></defs><path d="M0 0h640v260H0z" fill="url(#sk)"/><circle cx="96" cy="78" r="34" fill="#fff3c2"/><path d="M0 214Q90 188 190 208T400 200T640 206V270H0Z" fill="#7fb59a"/><path d="M0 232Q160 214 330 234T640 228V270H0Z" fill="#4f9474"/><path d="M0 254Q300 240 640 256V420H0Z" fill="${k==='cotton'?'#a9743f':'#d79a55'}"/><path d="M0 330Q300 300 640 340V420H0Z" fill="${k==='cotton'?'#935f30':'#c68543'}"/>${ART[k]()}<path d="M96 382L172 296H386L428 382Z" fill="#ffffff2e" stroke="#fff" stroke-width="3" stroke-dasharray="9 6"/>${[[96,382],[172,296],[386,296],[428,382]].map(([x,y])=>`<path d="M${x-7} ${y+4}v-24h14v24z" fill="#fff"/><path d="M${x+1} ${y+4}v-24h6v24z" fill="#cfd8d5"/><path d="M${x-7} ${y-14}h14v-6h-14z" fill="#cf1f2d"/>`).join('')}${man(m)}</svg>`;
+const RING='<svg class="ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M60 5C20-1 1 20 2 52C3 88 30 98 62 95C92 92 99 70 98 44C97 14 76 2 38 8"/></svg>';
+
+/* ---------- views ---------- */
+function tally(){
+ $('#tc').textContent=S.res.filter(r=>r.ok).length+' of 5';
+ $('#tl').textContent=lakh(S.res.reduce((a,r)=>a+r.loss,0));
+ $('#dots').innerHTML=D.map((_,j)=>`<i class="${S.res[j]?(S.res[j].ok?'ok':'no'):j===S.i?'on':''}"></i>`).join('');
+}
+function deal(){
+ const d=D[S.i],r=S.res[S.i];
+ const rows=Object.keys(d.p).map(k=>{
+  const ring=r?d.bad.includes(k):S.mark===k, op=S.open===k;
+  return `<div class="r"><button id="row-${k}" data-row="${k}" aria-expanded="${op}"><span class="k">${LAB[k][0]}<small lang="gu">${LAB[k][1]}</small></span><span class="v">${d.p[k]}</span>${ring?RING:''}</button>${op?`<div class="why"><p>${HELP[k]}</p>${r?'':`<button id="mark-${k}" data-mark="${k}" aria-pressed="${S.mark===k}">${S.mark===k?'Circled as the problem':'Circle this as the problem'}</button>`}</div>`:''}</div>`}).join('');
+ let low;
+ if(r){const o=d[r.v];
+  const spot=d.bad.length?(r.mark?(d.bad.includes(r.mark)?'You circled the right line.':'You circled "'+LAB[r.mark][0]+'". The line that mattered is circled on the record.'):'The line that mattered is circled on the record.'):(r.mark?'You circled "'+LAB[r.mark][0]+'", but nothing on this record was wrong.':'');
+  low=`<div class="out" id="out" tabindex="-1"><h2>${o[1]}</h2><p class="loss ${o[0]?'':'z'}">${o[0]?'Lost '+lakh(o[0]):'Lost nothing'}</p><p>${o[2]} ${spot}</p><p class="rule">${d.rule}</p><p class="src"><a href="${d.src[1]}">${d.src[0]}</a></p><button class="go" id="next">${S.i<4?'See the next plot':'Work out the bill'}</button></div>`;
+ }else low=`<div class="act"><button id="v-buy" data-v="buy">Buy it</button><button id="v-fix" data-v="fix">Get it fixed first</button><button id="v-walk" data-v="walk">Walk away</button></div>`;
+ app.innerHTML=`<div class="deal"><div class="left"><div class="scene">${scene(d.art,r&&!d[r.v][0]&&r.v!=='buy'?'sad':'ok')}</div>
+ <div class="pitch"><p class="say">${d.say}</p><h2 id="dh" tabindex="-1">${d.name}</h2><p class="facts"><span><b>${lakh(d.price)}</b> asking</span><span><b>${d.size.toLocaleString('en-IN')} sq m</b></span><span>Sold by <b>${d.seller}</b></span></p>${S.i||r?'':'<p>You have ₹50 lakh saved and want a plot to build a house on. You are not a farmer. Kantibhai, the broker, is paid only if you buy.</p>'}</div>
+ <div id="act" class="${r?'':'ask'}">${low}</div></div>
+ <div class="paper"><h3>The 7/12 <span lang="gu">(સાત-બાર)</span></h3><p>The land record. Tap any line to see what it means.</p>${rows}</div></div>`;
+}
+function bill(){
+ const d=D[4],J=32e5,b=S.base==='jantri'?J:d.price,reg=S.name==='women'?0:b*.01,got=S.res[4].v==='buy';
+ app.innerHTML=`<div class="bill"><div><h2 id="bh" tabindex="-1">Now the government's share</h2>
+ <p>${got?'You are buying':'Say you went back and bought'} the boring one. You pay ${lakh(d.price)}. The jantri, the government's own minimum value for that land, comes to ${lakh(J)}.</p>
+ <h3>Stamp duty is worked out on which one?</h3><div class="pick"><button id="b-price" data-base="price" aria-pressed="${S.base==='price'}">The price you pay<b>${lakh(d.price)}</b></button><button id="b-jantri" data-base="jantri" aria-pressed="${S.base==='jantri'}">The jantri value<b>${lakh(J)}</b></button></div>
+ ${S.base?`<p class="rule" style="color:var(--ink)">${S.base==='jantri'?'Right. It is always the higher of the two, so writing a smaller price on the deed saves nothing here.':'That would leave you '+inr(23600)+' short. Duty is charged on whichever is higher, and here that is the jantri value.'}</p>`:''}
+ ${S.base==='jantri'?`<h3>Whose name goes on the deed?</h3><div class="pick"><button id="n-any" data-name="any" aria-pressed="${S.name==='any'}">A man, or a man and a woman jointly</button><button id="n-women" data-name="women" aria-pressed="${S.name==='women'}">A woman, or women only</button></div>`:''}</div>
+ <div>${S.base==='jantri'?`<div class="sum"><h3 style="font-size:25px;margin-bottom:8px">Your bill</h3><div style="border:0;padding:0"></div><div><span>Stamp duty, 4.9%</span><b>${inr(b*.049)}</b></div><div><span>Registration fee, 1%</span><b>${reg?inr(reg):'Waived'}</b></div><div><span>Total</span><span>${inr(b*.049+reg)}</span></div></div>
+ <p>Women buyers skip the registration fee, but not the stamp duty. Adding a man as co-buyer brings the fee back. Confirm the waiver with the sub-registrar. Sources: <a href="https://cag.gov.in/uploads/download_audit_report/2020/Chapter_6_Stamp_Duty_And_Registration_Fees_of_Report_no_3_of_2020_Economic_and_Revenue_Sector_Government_of_Gujarat-05f80883379ce98.87086179.pdf" style="color:inherit">stamp duty</a>, <a href="https://cag.gov.in/uploads/download_audit_report/2017/Chapter_5_Stamp_Duty_and_Registration_Fees_Report_No_4_of_2016_Gujarat_Revenue_Sector.pdf" style="color:inherit">fee and waiver</a></p><button class="go" id="fin">Finish the lesson</button>`:`<div class="scene">${scene('tea','ok')}</div>`}</div></div>`;
+}
+function end(){
+ const ok=S.res.filter(r=>r.ok).length,loss=S.res.reduce((a,r)=>a+r.loss,0),sp=S.res.filter((r,j)=>D[j].bad.includes(r.mark)).length;
+ const w={buy:'bought it',fix:'got it fixed first',walk:'walked away'};
+ app.innerHTML=`<div class="end"><h2 id="eh" tabindex="-1">${ok===5?'Kantibhai has blocked your number':ok>=3?'You read before you paid, mostly':'Kantibhai sends his regards'}</h2>
+ <div class="big"><span><b class="num">${ok} of 5</b>right calls</span><span><b class="num">${sp} of 4</b>problem lines circled</span><span><b class="num">${lakh(loss)}</b>lost</span></div>
+ <ul>${D.map((d,j)=>`<li><b>${d.name}</b><span>You ${w[S.res[j].v]}. ${S.res[j].ok?'Good call.':'Better: '+(d.ok[0]==='buy'?'buy it.':d.ok[0]==='fix'?'get it fixed first.':'walk away.')} ${d.rule}</span></li>`).join('')}</ul>
+ <p>Records for rural land are on <a href="https://anyror.gujarat.gov.in" style="color:inherit">AnyRoR</a>. Try reading one for a village you know.</p>
+ <button class="go" id="again">Play again</button></div>`;
+}
+function draw(focus){
+ const id=focus||document.activeElement?.id;
+ S.i<5?deal():S.i===5?bill():end();
+ tally();save();
+ const e=id&&document.getElementById(id);if(e){e.focus({preventScroll:!focus});if(focus)e.scrollIntoView({block:'nearest'})}
+}
+app.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+ if(x.row)S.open=S.open===x.row?null:x.row;
+ else if(x.mark)S.mark=S.mark===x.mark?null:x.mark;
+ else if(x.v){const d=D[S.i];S.res[S.i]={v:x.v,ok:d.ok.includes(x.v),loss:d[x.v][0],mark:S.mark};S.open=null;return draw('out')}
+ else if(x.base)S.base=x.base;
+ else if(x.name)S.name=x.name;
+ else if(b.id==='next'||b.id==='fin'){S.i++;S.open=S.mark=null;draw();scrollTo(0,0);$('#dh,#bh,#eh')?.focus({preventScroll:true});return}
+ else if(b.id==='again'){S=fresh();draw();scrollTo(0,0);$('#dh').focus({preventScroll:true});return}
+ draw();
+});
+const start=d=>{let s=d&&d.res?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(s&&Array.isArray(s.res)&&s.i>=0&&s.i<=6&&s.res.length>=Math.min(s.i,5))S={...fresh(),...s};draw()};
+const h=self.claude?.hot;h?.ready?h.ready(start):start(h?.data);
+}
+</script></body></html>
