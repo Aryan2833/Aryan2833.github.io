@@ -311,18 +311,18 @@ footer .line{--t:#fff;background:none}
 /* On small screens the PSP and the FLX4 keep their real, wide shape: drawn at one size and scaled to fit.
    Where that makes the buttons too small to press, a tap fills the screen with it, sideways on an upright phone. */
 .open,.shut{display:none}
-.small{position:relative;height:calc(var(--h)*var(--s)*1px)}
-.small .rig{position:absolute;left:50%;top:50%;width:calc(var(--w)*1px);height:calc(var(--h)*1px);transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(var(--s))}
-#psp.small{margin-bottom:26px}
-.keys span{display:none}.small .keys span{display:block;font:700 16px/36px Mukta,sans-serif;color:#b9bdc9}
-.small .device{--k:56px;height:366px;margin-top:14px;padding:20px 34px 10px;gap:12px 14px;border-radius:130px/50%;align-content:center}
-.small .laptop{width:580px;height:78px;padding:6px 14px;border-width:7px 7px 3px;grid-template-columns:minmax(0,1fr) 210px;align-items:center;gap:16px}
-.small #mixnote{font-size:17px;min-height:0}
-.small .decks{height:378px;padding:14px 18px;gap:16px;grid-template-columns:minmax(0,1fr) 172px minmax(0,1fr)}
-.small .deck{gap:8px}.small .deck h3{font-size:22px}.small .jog{grid-template-columns:minmax(0,1fr) 48px;gap:10px}
-.small .platter{width:184px;margin:auto}.small .slide{gap:4px}.small .slide input{height:122px!important}
-.small .under{grid-template-columns:54px minmax(0,1fr);gap:12px}.small .go{gap:6px}.small .go button{width:54px;height:54px}.small .hits{gap:6px}.small .hits button{min-height:54px;font-size:14px}
-.small .mixer{gap:6px;padding:10px 8px 8px}.small .strip{gap:26px}.small .ch{gap:4px}.small .knob{width:46px;height:46px}.small .vol{height:104px!important}
+.fitted{position:relative;height:calc(var(--h)*var(--s)*1px)}
+.fitted .rig{position:absolute;left:50%;top:50%;width:calc(var(--w)*1px);height:calc(var(--h)*1px);transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(var(--s))}
+#psp.fitted{margin-bottom:26px}
+.keys span{display:none}.fitted .keys span{display:block;font:700 16px/36px Mukta,sans-serif;color:#b9bdc9}
+.fitted .device{--k:56px;height:366px;margin-top:14px;padding:20px 34px 10px;gap:12px 14px;border-radius:130px/50%;align-content:center}
+.fitted .laptop{width:580px;height:78px;padding:6px 14px;border-width:7px 7px 3px;grid-template-columns:minmax(0,1fr) 210px;align-items:center;gap:16px}
+.fitted #mixnote{font-size:17px;min-height:0}
+.fitted .decks{height:378px;padding:14px 18px;gap:16px;grid-template-columns:minmax(0,1fr) 172px minmax(0,1fr)}
+.fitted .deck{gap:8px}.fitted .deck h3{font-size:22px}.fitted .jog{grid-template-columns:minmax(0,1fr) 48px;gap:10px}
+.fitted .platter{width:184px;margin:auto}.fitted .slide{gap:4px}.fitted .slide input{height:122px!important}
+.fitted .under{grid-template-columns:54px minmax(0,1fr);gap:12px}.fitted .go{gap:6px}.fitted .go button{width:54px;height:54px}.fitted .hits{gap:6px}.fitted .hits button{min-height:54px;font-size:14px}
+.fitted .mixer{gap:6px;padding:10px 8px 8px}.fitted .strip{gap:26px}.fitted .ch{gap:4px}.fitted .knob{width:46px;height:46px}.fitted .vol{height:104px!important}
 .mini #boot{display:none}
 .mini .open{display:block;position:absolute;inset:0;margin:auto;width:max-content;height:52px;box-shadow:0 4px 18px #0009}
 #flx .open{--b:#f0b03a;--t:#2a1416}

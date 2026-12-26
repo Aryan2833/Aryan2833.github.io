@@ -442,7 +442,7 @@ function fit() {
     const [w, h] = el.dataset.size.split(' ').map(Number), big = el === full, small = big || innerWidth <= 880 || phone.matches;
     const W = el.clientWidth, H = el.clientHeight, turned = big && H > W;
     const s = big ? Math.min((turned ? H : W) / w, (turned ? W : H) / h) : Math.min(W / w, phone.matches ? .8 : 2), mini = small && !big && (s < .8 || phone.matches);
-    el.classList.toggle('small', small); el.classList.toggle('mini', mini); el.querySelector('.rig').inert = mini;
+    el.classList.toggle('fitted', small); el.classList.toggle('mini', mini); el.querySelector('.rig').inert = mini;
     for (const [k, v] of [['--w', w], ['--h', h], ['--s', s.toFixed(4)], ['--r', turned ? '90deg' : '0deg']]) el.style.setProperty(k, v);
   }
 }
