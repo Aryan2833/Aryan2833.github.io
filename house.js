@@ -96,7 +96,7 @@ const DASH = `<path class="tail" d="M58 74Q16 74 4 38 0 20 14 24q4 10 14 14l-4-1
     <g class="dusk">${c(150, 62, 24, '#f4ecd4')}${c(160, 55, 22, '#1a3350')}</g>
     <a href="#astronomy" class="room"><rect class="glow" x="40" y="96" width="452" height="126" fill="#fff3c4"/><rect x="40" y="96" width="452" height="126" fill="#0000"/>
       ${l('M352 158l-24 64M352 158l26 64M352 158v64', '#f4ead2', 5)}<g transform="rotate(-32 352 154)">${r(296, 142, 96, 22, '#f3b43f')}${r(392, 136, 26, 34, '#d98f1f')}${r(282, 147, 16, 12, '#43190f')}</g>
-      ${p('M262 222v-34q0-12 13-12t13 12v34z', 'var(--top)')}${c(277, 163, 12, '#b87c59')}${p('M263 164q0-17 14-17t13 13q-8 0-13-4-6 6-14 8z', '#2a1f1a')}${r(279, 160, 9, 7, 'none', 'stroke="#17121a" stroke-width="2"')}${l('M279 163h-9', '#17121a', 2)}
+      ${p('M262 222v-34q0-12 13-12t13 12v34z', 'var(--top)')}${c(277, 163, 12, '#ab714f')}${p('M263 164q0-17 14-17t13 13q-8 0-13-4-6 6-14 8z', '#2a1f1a')}${r(279, 160, 9, 7, 'none', 'stroke="#17121a" stroke-width="2"')}${l('M279 163h-9', '#17121a', 2)}
       <text x="54" y="188">Astronomy</text></a>
     <a href="#room" class="room">${mine}<rect class="glow" x="508" y="128" width="212" height="94" fill="#fff3c4"/><text x="546" y="160" class="mine">My room</text></a>
     ${cast(26, 206, 708, 18, 6)}${r(26, 204, 708, 3, pale)}
