@@ -282,7 +282,7 @@ footer .line{--t:#fff;background:none}
 /* Aryan: a wave at the door, and a good throwing arm. Both turn at the shoulder. */
 #porch{position:absolute;right:calc(58.4% + 14px);bottom:3px;z-index:2}
 #porch svg{display:block;height:min(40svh,330px);overflow:visible}
-.wave{transform-origin:26px 184px}
+.wave{transform-origin:24px 206px}
 .arm{transform-origin:161px 142px;transition:transform .38s ease-in-out}.wind .arm{transform:rotate(-168deg)}.let .arm{transform:rotate(-62deg);transition-duration:.16s}
 @media(prefers-reduced-motion:no-preference){.wave{animation:hey 1.1s ease-in-out 5 alternate}@keyframes hey{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}}
 
