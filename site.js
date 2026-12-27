@@ -225,8 +225,12 @@ $('booknote').textContent = books.length ? `${books.length} favourites on the sh
 const next = CONTENT.next || [];
 $('next').hidden = !next.length;
 $('pile').innerHTML = next.map((k, i) => `<li style="background:${cover[(i * 2 + 1) % 6]};width:${[86, 78, 96, 72, 90][i % 5]}%;margin-left:${[4, 10, 0, 16, 6][i % 5]}%"><b>${esc(k.title)}</b> <span>${esc(k.by)}</span></li>`).join('');
-// Stairs between floors, with Toby leading the way and Aryan behind. dress() draws Aryan, because the clothes change with the hour.
+// The hall and the stairs between floors, with Toby leading the way and Aryan behind. dress() draws Aryan, because the clothes change with the hour.
 document.querySelectorAll('.flight').forEach(s => {
+  if (s.classList.contains('hall')) { // along the ground floor, past an open door
+    s.innerHTML = `<circle cx="430" cy="96" r="130" fill="url(#lamp)"/><path d="M372 196V44h116v152z" fill="#8b867c"/><path d="M382 196V54h96v142z" fill="#f0c987"/><path d="M382 196V54l34 16v126z" fill="#7c3a22"/><circle cx="408" cy="136" r="3.500" fill="#f3b43f"/><path d="M-3000 196H3560v14H-3000z" fill="#8b867c"/><path d="M-3000 196H3560v7H-3000z" fill="#d3ccbd"/><g class="climber" transform="translate(60 36) scale(.335)"></g><g transform="translate(176 126) scale(.46)">${DASH}</g>`;
+    return;
+  }
   const step = i => [20 + i * 66, 196 - i * 22];
   s.innerHTML = `<circle cx="500" cy="40" r="120" fill="url(#lamp)"/><path d="M20 210V196${[...Array(8).keys()].map(i => { const [x, y] = step(i); return `H${x}V${y}`; }).join('')}H3000V210z" fill="#8b867c"/>`
     + [...Array(8).keys()].map(i => { const [x, y] = step(i); return `<path d="M${x - 5} ${y}h${i === 7 ? 2600 : 71}v7h-${i === 7 ? 2600 : 71}z" fill="#d3ccbd"/>`; }).join('')
@@ -488,13 +492,12 @@ let sunny = null, flipped = null, lit = 0;
 const GLOW = ['#ffc46b', '#ff7a5e', '#b58cff', '#5cc3d4', '#8fd694'];
 const desk = () => { $('desk').innerHTML = ROOM(sunny, GLOW[lit]); };
 $('glow').addEventListener('click', () => { lit = (lit + 1) % GLOW.length; desk(); });
-$('car').innerHTML = CAR;
 function dress(day) {
   if (day === sunny) return;
   sunny = day; document.documentElement.classList.toggle('day', day);
   const me = day ? ME.day : ME.night;
-  $('hi').innerHTML = me.hello; $('me').innerHTML = me.yard; $('mini').innerHTML = me.small;
-  document.querySelectorAll('.climber').forEach((g, n) => { g.innerHTML = n === 2 ? me.coffee : me.climb; });
+  $('hi').innerHTML = $('face').innerHTML = me.hello; $('me').innerHTML = me.yard;
+  document.querySelectorAll('.climber').forEach((g, n) => { g.innerHTML = n === 2 ? me.coffee : n ? me.climb : me.walk; });
   $('porch').setAttribute('aria-label', `Aryan waving hello, in ${day ? 'a shirt, trousers and formal shoes' : 'a hoodie and joggers, headphones around the neck'}`);
   $('flip').textContent = $('flip2').textContent = day ? 'See it at night' : 'See it by day';
   $('whereami').textContent = day ? "The chair's empty while the sun's up. Come back after dark." : 'At night, this is where you can usually find me.';

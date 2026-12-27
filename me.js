@@ -49,14 +49,14 @@ const ME = (() => {
 
   const DAY = {
     top: '#bcd2ea', arm: '#a9c3e0', far: '#8fadd0', line: '#7f9ec2', leg: '#343b55', legBack: '#282e44', bare: true, sole: '#1a1014', shoe: '#5b2f1b',
-    torso: w => f('M91 112C78 121 62 122 53 130 46 139 52 162 60 184 66 206 67 226 67 242H153C153 226 154 206 160 184 168 162 174 139 167 130 158 122 142 121 129 112z', w.top) + f('M60 184q8 26 7 58h16q-6-40-23-58zM160 184q-8 26-7 58h-16q6-40 23-58z', w.arm)
-      + f('M98 112l12 30 12-30z', deep) + f('M95 105l15 32-13 11-12-32zM125 105l-15 32 13 11 12-32z', '#dbe7f5') + limb('M110 140v100', w.line, 1.8) + [152, 172, 192, 212, 230].map(y => `<circle cx="113" cy="${y}" r="1.700" fill="#fff"/>`).join('') + limb('M124 160h15v12q-7 6-15 0z', w.line, 1.8) + limb('M72 226q10 6 14 14M148 226q-10 6-14 14', w.line, 1.8),
-    waist: f('M66 238h88v9H66z', '#4a2616') + f('M104 238h12v9h-12z', '#d9b36a'), cuff: '', neck: '', behind: '',
+    torso: w => f('M91 111.7C78.6 120.1 61.4 120.8 50.9 128.5 43.3 136.6 48.1 157.2 55.5 176.8 62.7 199.4 67.6 221.8 68.5 242H151.5C152.4 221.8 157.3 199.4 164.5 176.8 171.9 157.2 176.7 136.6 169.1 128.5 158.6 120.8 141.4 120.1 129 111.7z', w.top) + f('M54.6 173.9C62.7 196 68.2 218 68.5 242H82.5C79.9 215.4 70.1 190.8 54.6 173.9zM165.4 173.9C157.3 196 151.8 218 151.5 242H137.5C140.1 215.4 149.9 190.8 165.4 173.9z', w.arm)
+      + f('M96.500 108l13.500 34 13.500-34z', deep) + f('M95 105l15 32-13 11-12-32zM125 105l-15 32 13 11 12-32z', '#dbe7f5') + limb('M110 140v100', w.line, 1.8) + [152, 172, 192, 212, 230].map(y => `<circle cx="113" cy="${y}" r="1.700" fill="#fff"/>`).join('') + limb('M127 143h15v12q-7 6-15 0z', w.line, 1.8),
+    waist: f('M67.5 238h85v9H67.5z', '#4a2616') + f('M104 238h12v9h-12z', '#d9b36a'), cuff: '', neck: '', behind: '',
   };
   const NIGHT = {
     top: '#e2d4b8', arm: '#d2c2a1', far: '#b8a784', line: '#a3916c', leg: '#4d5066', legBack: '#3d4054', sole: '#c9c4ba', shoe: '#f3f0e9',
-    torso: w => f('M88 112C74 121 58 123 49 132 42 142 48 164 54 186 59 210 60 232 59 248H161C160 232 161 210 166 186 172 164 178 142 171 132 162 123 146 121 132 112z', w.top) + f('M80 116C92 142 128 142 140 116L149 122C140 158 80 158 71 122z', w.arm) + limb('M99 140v32M121 140v27', '#fff8e8', 2.6) + f('M82 200h56l12 36H70z', w.arm) + limb('M82 200l-12 36M138 200l12 36M82 200h56', w.line, 1.6),
-    waist: f('M58 240h104v13H58z', '#b8a784'), cuff: w => w, neck: limb('M80 124C70 100 84 92 90 92M140 124C150 100 136 92 130 92', '#2a1d24', 4.5) + cup(79, 124, -16) + cup(141, 124, 16), behind: oval(110, 112, 40, 16, '#b8a784'),
+    torso: w => f('M88 111.7C74.6 120.1 57.4 121.5 47.2 130.2 39.6 139.3 44.4 159.2 50.4 179.1 56.9 203.4 61.2 227.2 61.1 248H158.9C158.8 227.2 163.1 203.4 169.6 179.1 175.6 159.2 180.4 139.3 172.8 130.2 162.6 121.5 145.4 120.1 132 111.7z', w.top) + f('M80 116C92 142 128 142 140 116L149 122C140 158 80 158 71 122z', w.arm) + limb('M99 140v32M121 140v27', '#fff8e8', 2.6) + f('M85 200h50l9 36H76z', w.arm) + limb('M85 200l-9 36M135 200l9 36M85 200h50', w.line, 1.6),
+    waist: f('M60.4 240h99.2v13H60.4z', '#b8a784'), cuff: w => w, neck: limb('M80 124C70 100 84 92 90 92M140 124C150 100 136 92 130 92', '#2a1d24', 4.5) + cup(79, 124, -16) + cup(141, 124, 16), behind: oval(110, 112, 40, 16, '#b8a784'),
   };
 
   // The watch, on the left wrist: a Seiko Alpinist, green dial with gold markers. For another dial, change these colors
@@ -69,7 +69,7 @@ const ME = (() => {
     const along = (x0, y0, x1, y1, inner) => `<g transform="translate(${x1} ${y1}) rotate(${(Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI - 90).toFixed(1)})">${inner}</g>`; // at (x1, y1), with down as the way the arm points
     const watch = f('M-6.500-19H6.500L6 1H-6z', WATCH.strap) + f('M6-11.500h3.800v2.600H6zM6-7h3.400v2.400H6z', WATCH.edge) + oval(0, -9, 8.2, 8.2, WATCH.steel) + oval(0, -9, 6.6, 6.6, WATCH.dial)
       + `<circle cx="0" cy="-9" r="5.300" fill="none" stroke="${WATCH.gold}" stroke-width="1.300" stroke-dasharray=".9 1.875"/>` + limb('M0-9L-2.400-11M0-9L3-11.600', WATCH.gold, 1.1);
-    const upper = (sx, sy, ex, ey, tone = w.arm) => taper(sx, sy, 13, ex, ey, 10.5, tone);
+    const upper = (sx, sy, ex, ey, tone = w.arm) => taper(sx, sy, 13.6, ex, ey, 10.7, tone);
     const fore = (ex, ey, x, y, tone = w.arm, wrist = '') => w.bare
       ? taper(ex, ey, 9, x, y, 6.2, skin) + taper(ex, ey, 10.5, ex + (x - ex) * .16, ey + (y - ey) * .16, 10.8, tone) + along(ex, ey, ex + (x - ex) * .24, ey + (y - ey) * .24, `<rect x="-12" y="-5" width="24" height="10" rx="3.500" fill="${w.far}"/>`) + along(ex, ey, x, y, wrist)
       : taper(ex, ey, 9, x, y, 6.2, skin) + taper(ex, ey, 10.5, ex + (x - ex) * .7, ey + (y - ey) * .7, 9.6, tone) + along(ex, ey, ex + (x - ex) * .74, ey + (y - ey) * .74, `<rect x="-9.500" y="-5" width="19" height="10" rx="3" fill="${w.far}"/>`) + along(ex, ey, x, y, wrist);
@@ -78,26 +78,25 @@ const ME = (() => {
     const hand = (ex, ey, x, y, d) => along(ex, ey, x, y, `<g transform="scale(${d} 1)">${f('M-6.200-3H6.200C9 3 10 9 9 15 8.600 22 7 28 4 30 0 32-5 31-6.500 27-9 20-9.500 8-6.200-3z', skin)}${f('M5 1C11 4 13.500 11 12.500 18 12 21 9 21 8.500 18L6 9z', skin)}${limb('M8 9q2 4 1 9M-2 18v9M2.500 18l-.5 9', deep, 1.3)}</g>`);
     const fist = (x, y) => oval(x, y, 9.5, 11, skin) + limb(`M${x - 5} ${y - 2}h7M${x - 5} ${y + 2.500}h7`, deep, 1.4);
     const shoe = (x, y, d = 1) => `<g transform="translate(${x} ${y}) scale(${d} 1)">${f('M-15 0V-13q0-6 8-6H7q4 7 16 9 10 2 10 10z', w.shoe)}${limb('M-15 0h47', w.sole, 3.500)}${w.bare ? limb('M8-17l5 6', '#3a1c0f', 2) : limb('M6-17l8 6M2-14l8 6', '#b9b3a8', 2)}</g>`;
-    const stand = f('M66 240h88l5 104-7 114h-27l-10-150-5-22-5 22-10 150H68l-7-114z', w.leg) + limb('M110 256v28', w.legBack, 2.500) + limb('M80 268l2 180M140 268l-2 180', w.legBack, 1.8)
+    const stand = f('M67.5 240h85l5.9 104-6.7 114h-27l-9.7-150-5-22-5 22-9.7 150H68.3l-6.7-114z', w.leg) + limb('M110 256v28', w.legBack, 2.500) + limb('M80 268l2 180M140 268l-2 180', w.legBack, 1.8)
       + (w.bare ? '' : limb('M74 454h16M130 454h16', w.legBack, 12)) + f('M58 475q0-20 13-23h22v23z', w.shoe) + f('M162 475q0-20-13-23h-22v23z', w.shoe) + limb('M58 475h36M126 475h36', w.sole, 3.500) + (w.bare ? limb('M70 460l14 4M150 460l-14 4', '#3a1c0f', 2) : limb('M72 458h14M70 464h16M134 458h14M134 464h16', '#b9b3a8', 2));
     const neck = f('M96.500 84h27l3.500 30q-17 20-34 0z', deep);
     const body = w.behind + neck + w.torso(w) + w.waist;
     // Hanging down by the side, the watch on this one
-    const rest = hand(174, 214, 172, 276, -1) + arm(160, 144, 174, 214, 172, 276, w.arm, watch);
+    const rest = hand(175.8, 213.1, 173.2, 275.1, -1) + arm(161.2, 143.1, 175.8, 213.1, 173.2, 275.1, w.arm, watch);
     const palm = (x, y) => f(`M${x - 6} ${y}C${x - 11} ${y - 8} ${x - 11} ${y - 18} ${x - 8} ${y - 21}H${x + 8}C${x + 11} ${y - 16} ${x + 10} ${y - 6} ${x + 6} ${y}z`, skin) + limb(`M${x - 7} ${y - 19}l-5-13M${x - 2.500} ${y - 21}l-1.500-17M${x + 2.500} ${y - 21}l2.500-16M${x + 7} ${y - 19}l5.500-12`, skin, 5.4) + limb(`M${x + 7} ${y - 8}l8.500-8`, skin, 6);
-    const climb = (held = '') => arm(140, 146, 160, 212, 204, 182, w.far, watch) + held + fist(211, 177)
-      + limb('M98 250L88 334L58 444', w.legBack, 27) + shoe(56, 470) + limb('M118 252L166 306L158 382', w.leg, 28) + shoe(158, 405)
-      + `<g transform="translate(110 0) scale(.84 1) translate(-110 0)">${body}</g>` + arm(72, 146, 50, 213, 72, 270) + hand(50, 213, 72, 270, 1) + head(114, 102, 3) + (w.neck && `<g transform="translate(4 1)">${w.neck}</g>`);
+    const climb = (held = '', flat) => arm(141.2, 145.4, 160.3, 212, 204, 182, w.far, watch) + held + fist(211, 177)
+      + limb('M98 250L88 334L58 444', w.legBack, 27) + shoe(56, 470) + (flat ? limb('M118 252L150 338L166 446', w.leg, 28) + shoe(170, 470) : limb('M118 252L166 306L158 382', w.leg, 28) + shoe(158, 405))
+      + `<g transform="translate(110 0) scale(.84 1) translate(-110 0)">${body}</g>` + arm(70.5, 145.1, 49.1, 212.4, 70.8, 269.7) + hand(49.1, 212.4, 70.8, 269.7, 1) + head(114, 102, 3) + (w.neck && `<g transform="translate(4 1)">${w.neck}</g>`);
     return {
-      hello: `${upper(60, 144, 24, 206)}<g class="wave">${palm(18, 146)}${fore(24, 206, 18, 144)}</g>${stand}${body}${rest}${head(110, 102, -3)}${w.neck}`,
+      hello: `${upper(58.8, 143.1, 24, 206)}<g class="wave">${palm(18, 146)}${fore(24, 206, 18, 144)}</g>${stand}${body}${rest}${head(110, 102, -3)}${w.neck}`,
       climb: climb(),
+      walk: climb('', true),
       coffee: climb('<g transform="translate(206 187)"><path d="M0-32h25v24q0 6-6 6H6q-6 0-6-6zM25-27h4q8 0 8 8t-8 8h-4" fill="#f4ead2"/><path d="M25-22h3q3 0 3 3t-3 3h-3z" fill="#4a1d14"/><path d="M3-32h19v4H3z" fill="#4a2a18"/><path class="steam" d="M8-39q-6-7 0-13t0-12M17-39q-6-7 0-13t0-12" fill="none" stroke="#fff9" stroke-width="3" stroke-linecap="round"/></g>'),
       // The throwing arm turns at the shoulder
-      yard: `${stand}${arm(60, 144, 46, 214, 48, 276)}${hand(46, 214, 48, 276, 1)}${body}${head(110, 102, 3)}${w.neck}<g class="arm">${rest}</g>`,
-      // Beside Toby in the Community garden
-      small: `${stand}${arm(60, 144, 46, 214, 48, 276)}${hand(46, 214, 48, 276, 1)}${body}${rest}${head(110, 102)}${w.neck}`,
+      yard: `${stand}${arm(58.8, 143.1, 44.2, 213.1, 46.8, 275.1)}${hand(44.2, 213.1, 46.8, 275.1, 1)}${body}${head(110, 102, 3)}${w.neck}<g class="arm">${rest}</g>`,
       // At the desk, from behind, headphones on
-      back: arm(56, 146, 20, 208, 66, 236) + arm(164, 146, 200, 208, 154, 236) + neck + f('M88 112C74 121 58 123 49 132 42 142 48 164 54 186 59 210 60 232 59 252H161C160 232 161 210 166 186 172 164 178 142 171 132 162 123 146 121 132 112z', w.top) + f('M74 120q36-22 72 0 4 34-36 42-40-8-36-42z', w.far) + f('M86 122q24-12 48 0 0 22-24 28-24-6-24-28z', w.arm)
+      back: arm(55.4, 145.1, 19.1, 207.4, 66, 236) + arm(164.6, 145.1, 200.9, 207.4, 154, 236) + neck + f('M88 111.7C74.6 120.1 57.4 121.5 47.2 130.2 39.6 139.3 44.4 159.2 50.4 179.1 56.9 203.4 61.2 227.2 61.1 252H158.9C158.8 227.2 163.1 203.4 169.6 179.1 175.6 159.2 180.4 139.3 172.8 130.2 162.6 121.5 145.4 120.1 132 111.7z', w.top) + f('M74 120q36-22 72 0 4 34-36 42-40-8-36-42z', w.far) + f('M86 122q24-12 48 0 0 22-24 28-24-6-24-28z', w.arm)
         + rear(110, 102) + limb('M72 60Q70 0 110-1T148 60', '#2a1d24', 5) + cup(70, 66, 0, 14, 30) + cup(150, 66, 0, 14, 30),
     };
   };
