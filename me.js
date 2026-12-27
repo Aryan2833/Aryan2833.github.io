@@ -59,15 +59,16 @@ const ME = (() => {
     waist: f('M58 240h104v13H58z', '#b8a784'), cuff: w => w, neck: limb('M80 124C70 100 84 92 90 92M140 124C150 100 136 92 130 92', '#2a1d24', 4.5) + cup(79, 124, -16) + cup(141, 124, 16), behind: oval(110, 112, 40, 16, '#b8a784'),
   };
 
-  // The watch, on the left wrist
-  const WATCH = { strap: '#3a241a', rim: '#d5d9df', dial: '#f7f4ec', hands: '#22262e' };
+  // The watch, on the left wrist: a Seiko Alpinist, green dial with gold markers. For another dial, change these colors
+  const WATCH = { strap: '#6b3a1f', steel: '#d5d9df', edge: '#8d949e', dial: '#17573b', gold: '#f0cf7a' };
 
   const look = w => {
     // Arms: shoulder to elbow is 72, elbow to wrist 62, so a hanging hand ends at mid-thigh. Every pose keeps to that
     const taper = (x0, y0, r0, x1, y1, r1, color) => { const a = Math.atan2(y1 - y0, x1 - x0), n = (x, y, r, t) => `${(x + Math.cos(a + t) * r).toFixed(1)} ${(y + Math.sin(a + t) * r).toFixed(1)}`, q = Math.PI / 2;
       return f(`M${n(x0, y0, r0, q)}A${r0} ${r0} 0 0 1 ${n(x0, y0, r0, -q)}L${n(x1, y1, r1, -q)}A${r1} ${r1} 0 0 1 ${n(x1, y1, r1, q)}z`, color); };
     const along = (x0, y0, x1, y1, inner) => `<g transform="translate(${x1} ${y1}) rotate(${(Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI - 90).toFixed(1)})">${inner}</g>`; // at (x1, y1), with down as the way the arm points
-    const watch = f('M-7-15H7L6.500 0H-6.500z', WATCH.strap) + oval(0, -8, 7.6, 7.6, WATCH.rim) + oval(0, -8, 5.6, 5.6, WATCH.dial) + limb('M0-11.500V-8L2.600-6.600', WATCH.hands, 1.3);
+    const watch = f('M-6.500-19H6.500L6 1H-6z', WATCH.strap) + f('M6-11.500h3.800v2.600H6zM6-7h3.400v2.400H6z', WATCH.edge) + oval(0, -9, 8.2, 8.2, WATCH.steel) + oval(0, -9, 6.6, 6.6, WATCH.dial)
+      + `<circle cx="0" cy="-9" r="5.300" fill="none" stroke="${WATCH.gold}" stroke-width="1.300" stroke-dasharray=".9 1.875"/>` + limb('M0-9L-2.400-11M0-9L3-11.600', WATCH.gold, 1.1);
     const upper = (sx, sy, ex, ey, tone = w.arm) => taper(sx, sy, 13, ex, ey, 10.5, tone);
     const fore = (ex, ey, x, y, tone = w.arm, wrist = '') => w.bare
       ? taper(ex, ey, 9, x, y, 6.2, skin) + taper(ex, ey, 10.5, ex + (x - ex) * .16, ey + (y - ey) * .16, 10.8, tone) + along(ex, ey, ex + (x - ex) * .24, ey + (y - ey) * .24, `<rect x="-12" y="-5" width="24" height="10" rx="3.500" fill="${w.far}"/>`) + along(ex, ey, x, y, wrist)
