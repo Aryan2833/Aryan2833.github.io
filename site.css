@@ -155,7 +155,36 @@ input{font:18px Mukta,sans-serif;min-height:50px;padding:8px 12px;border:2px sol
 .nub{position:absolute;left:50%;top:calc(100% + 12px);width:38px;height:38px;margin-left:-19px;border-radius:50%;background:radial-gradient(#5a5a64 0 30%,#33333b 32% 62%,#1a1a1f 64%)}
 .keys{grid-column:1/-1;display:flex;justify-content:center;gap:12px}
 .keys button{min-width:84px;min-height:36px;border:0;border-radius:18px;background:#2c2c33;color:#e6e8ee;font:700 16px/1 Mukta,sans-serif;padding:8px 18px;box-shadow:inset 0 1px 0 #6a6a74;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
-.legend{margin-bottom:26px}
+/* The PSP turns into a PS4 as the page scrolls: its screen becomes the TV, its body and buttons become the controller.
+   .hold stays put on the screen while .track, which is taller, scrolls past; how far it has gone sets the pose.
+   Only transforms and opacity change on the way, and the body is one canvas from start to finish, so nothing is swapped in sight. */
+.games{overflow:clip}.games .top .row{margin-top:8px}
+.hold{position:sticky}
+.swap{display:grid}.swap>div{grid-area:1/1;display:grid;gap:10px;justify-items:start;align-content:start}
+.on-ps4{opacity:0;visibility:hidden}
+.cue{font:400 21px/1.2 "Yatra One",Georgia,serif;color:#f0b03a}
+#psp{position:relative;overflow-anchor:none;margin-bottom:20px}
+.stage .rig{position:relative;z-index:1}.stage .open,.stage .shut{z-index:2}
+#psp:not(.full) .device{background:none;box-shadow:none}#psp:not(.full) .device::before,#psp:not(.full) .device::after{display:none}
+.morph{position:absolute;inset:0;pointer-events:none}.full .morph{display:none}
+.morph>*{position:absolute;transform-origin:0 0;will-change:transform,opacity}.morph svg{overflow:visible}
+.halo{border-radius:14px;transition:box-shadow .6s}
+#psp.ps4 .rig{position:absolute;left:50%;top:0;width:calc(var(--w)*1px);height:calc(var(--h)*1px);transform-origin:50% 0;transform:translateX(-50%) scale(var(--s))}
+#psp.ps4 .device{--k:var(--key,50px);display:block;position:static;height:auto;margin:0;padding:0;border-radius:0}
+.ps4 .screen,.ps4 .pad{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.ps4 .nub,.ps4 .keys,.ps4 #boot,.ps4 .open{display:none}
+.ps4 .screen{z-index:1;aspect-ratio:auto}
+.menu{position:absolute;inset:0;opacity:0;visibility:hidden;background:#0b162f;will-change:opacity}
+.art{position:absolute;inset:0 0 21%;overflow:hidden}.art svg{width:100%;height:100%;display:block}
+.art::after{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(#0b162f00,#0b162fb0)}
+#pick{position:absolute;left:3%;bottom:24%;font:400 42px/1 "Yatra One",Georgia,serif;text-shadow:0 2px 14px #000a}
+.tiles{position:absolute;left:3%;right:3%;bottom:3.5%;height:14%;display:flex;gap:14px}
+.tiles button{position:relative;flex:0 1 150px;padding:0;border:0;border-radius:6px;overflow:hidden;background:#000;cursor:pointer;opacity:.72;transition:transform .2s,opacity .2s}
+.tiles svg{width:100%;height:100%;display:block}
+.tiles button:hover{opacity:1}.tiles [aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px #fff,0 0 22px #5db4ff}
+.tall .art{inset:0 0 28%}.tall #pick{font-size:28px;bottom:31%}.tall .tiles{height:21%;gap:10px;bottom:4%}
+.scene{position:absolute;inset:0;opacity:0;transform:scale(1.07);transition:opacity .7s,transform 1.4s cubic-bezier(.2,.7,.2,1);will-change:transform,opacity}.scene.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.scene{transition:none}}
 
 .privacy{background:#2b5f6c;color:#fff}
 .privacy .btn{--b:#fdeec0;--t:#2a1416}
@@ -323,7 +352,6 @@ footer .line{--t:#fff;background:none}
 .open,.shut{display:none}
 .fitted{position:relative;height:calc(var(--h)*var(--s)*1px)}
 .fitted .rig{position:absolute;left:50%;top:50%;width:calc(var(--w)*1px);height:calc(var(--h)*1px);transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(var(--s))}
-#psp.fitted{margin-bottom:26px}
 .keys span{display:none}.fitted .keys span{display:block;font:700 16px/36px Mukta,sans-serif;color:#b9bdc9}
 .fitted .device{--k:56px;height:366px;margin-top:14px;padding:20px 34px 10px;gap:12px 14px;border-radius:130px/50%;align-content:center}
 .fitted .laptop{width:580px;height:78px;padding:6px 14px;border-width:7px 7px 3px;grid-template-columns:minmax(0,1fr) 210px;align-items:center;gap:16px}

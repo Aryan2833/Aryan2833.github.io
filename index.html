@@ -10,7 +10,7 @@
 <meta name="description" content="Aryan Patel: computer science at Cal State East Bay, data research at SLAC, now Operations Manager at Global Services in Ahmedabad. See the journey, then walk through a house with a room for each project and interest.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;700&family=Yatra+One&display=swap">
-<link rel="stylesheet" href="site.css?v=13a97ce3">
+<link rel="stylesheet" href="site.css?v=357cf98d">
 </head>
 <body>
 <header id="top">
@@ -90,21 +90,27 @@
       <div>
         <h3>Retro Rush</h3>
         <p>A platformer for the browser, in memory of <i>Bounce</i> and <i>Diamond Rush</i> on old Nokia phones. Three worlds, 18 stages, with all the art and sound made in code.</p>
+        <div class="row"><a class="btn" href="play/">Open full size</a><a class="btn line" href="https://github.com/Aryan2833/retro-rush">Read the code</a></div>
       </div>
     </div>
-    <div class="stage" id="psp" data-size="860 400"><div class="rig">
+    <div class="track" id="track"><div class="hold" id="hold">
+    <div class="stage" id="psp" data-size="860 400"><div class="morph" id="morph" aria-hidden="true"></div><div class="rig">
     <div class="device">
       <div class="pad cross"><button data-key="ArrowUp" aria-label="Up" class="n"></button><button data-key="ArrowLeft" aria-label="Move left" class="w"></button><button data-key="ArrowRight" aria-label="Move right" class="e"></button><button data-key="ArrowDown" aria-label="Down" class="s"></button><i class="nub"></i></div>
       <div class="screen" id="screen">
         <img src="play/poster.png" alt="A stage of Retro Rush: a red orb on stone blocks in the Forgotten Ruins" width="960" height="540">
         <button class="btn" id="boot">Play it here</button>
+        <div class="menu" id="menu"><div class="art" id="art" aria-hidden="true"></div><p id="pick" role="status"></p><div class="tiles" id="tiles" role="group" aria-label="Favourite games"></div></div>
       </div>
       <div class="pad shapes"><button data-key="KeyR" aria-label="Triangle, retry" class="n"><svg viewBox="0 0 24 24"><path d="M12 5l8 14H4z" stroke="#5fd3a4"/></svg></button><button data-key="KeyE" aria-label="Square, use tool" class="w"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z" stroke="#ee9ccb"/></svg></button><button data-key="Enter" aria-label="Circle, OK" class="e"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" stroke="#ff7d70"/></svg></button><button data-key="Space" aria-label="Cross, jump" class="s"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#8fb8ff"/></svg></button></div>
       <div class="keys"><button data-key="Escape">Start: pause</button><span>○ OK &nbsp; ✕ jump &nbsp; □ tool &nbsp; △ retry</span></div>
     </div>
     </div><button class="btn open">Play it here</button><button class="shut" aria-label="Close the game"></button></div>
-    <p class="legend">Cross jumps, square uses a tool, circle is OK and triangle retries. On a keyboard: arrows, Space, E, Enter and R.</p>
-    <div class="row"><a class="btn" href="play/">Open full size</a><a class="btn line" href="https://github.com/Aryan2833/retro-rush">Read the code</a></div>
+    <div class="swap" id="below">
+      <div class="on-psp"><p>Cross jumps, square uses a tool, circle is OK and triangle retries. On a keyboard: arrows, Space, E, Enter and R.</p><p class="cue">Keep scrolling and watch the PSP change.</p></div>
+      <div class="on-ps4"><p>Gaming is one of my hobbies, and these are three of my favourites. Pick one on the TV or with the controller. The scenes were drawn for this site and aren't from the games.</p><button class="btn" id="backToPsp">Back to Retro Rush</button></div>
+    </div>
+    </div></div>
     <ul class="repos" data-room="games"></ul>
   </div>
 </section>
@@ -322,7 +328,8 @@
 <script src="scenes.js?v=292bed58"></script>
 <script src="me.js?v=ac1c3cee"></script>
 <script src="room.js?v=55016f48"></script>
+<script src="games.js?v=2b3db5fd"></script>
 <script src="house.js?v=18db7b0d"></script>
-<script src="site.js?v=f268b0ec"></script>
+<script src="site.js?v=e96ade79"></script>
 </body>
 </html>

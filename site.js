@@ -153,9 +153,9 @@ away.observe($('orrery'));
 $('now').addEventListener('click', () => { halt(); live = true; shown = Date.now(); draw(); });
 
 // ---------- Games: Retro Rush in the handheld ----------
-let game = null;
+let game = null, ps4 = null; // ps4 answers the controller's buttons while the room shows the PS4
 function boot() {
-  if (game) return;
+  if (game || ps4) return;
   game = Object.assign(document.createElement('iframe'), { src: 'play/index.html', title: 'Retro Rush' });
   game.addEventListener('load', () => game.focus());
   $('screen').replaceChildren(game);
@@ -165,10 +165,10 @@ function eject() { if (game) { $('screen').replaceChildren(...shelved); game = n
 $('boot').addEventListener('click', boot);
 document.querySelectorAll('[data-key]').forEach(b => {
   const send = type => game?.contentWindow.postMessage({ type, code: b.dataset.key }, '*');
-  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); game ? send('keydown') : boot(); });
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); ps4 ? ps4(b.dataset.key) : game ? send('keydown') : boot(); });
   for (const ev of ['pointerup', 'pointercancel']) b.addEventListener(ev, () => send('keyup'));
   b.addEventListener('contextmenu', e => e.preventDefault());
-  b.addEventListener('keydown', e => { if (/^(Enter| )$/.test(e.key)) { e.preventDefault(); game ? send('keydown') : boot(); } });
+  b.addEventListener('keydown', e => { if (/^(Enter| )$/.test(e.key)) { e.preventDefault(); if (ps4) { if (!e.repeat) ps4(b.dataset.key); } else game ? send('keydown') : boot(); } });
   b.addEventListener('keyup', () => send('keyup'));
 });
 
@@ -429,6 +429,7 @@ const stages = [$('psp'), $('flx')], phone = matchMedia('(max-height: 500px) and
 let full = null, asleep = [];
 function fit() {
   for (const el of stages) {
+    if (el.classList.contains('ps4')) continue; // sized by the PS4 part below
     const [w, h] = el.dataset.size.split(' ').map(Number), big = el === full, small = big || innerWidth <= 880 || phone.matches;
     const W = el.clientWidth, H = el.clientHeight, turned = big && H > W;
     const s = big ? Math.min((turned ? H : W) / w, (turned ? W : H) / h) : Math.min(W / w, phone.matches ? .8 : 2), mini = small && !big && (s < .8 || phone.matches);
@@ -471,6 +472,153 @@ document.querySelectorAll('#flx input').forEach(s => {
 addEventListener('popstate', shrink);
 addEventListener('keydown', e => { if (e.key === 'Escape' && full && !game) history.back(); });
 addEventListener('resize', fit); fit();
+
+// ---------- The PSP turns into a PS4 as the page scrolls ----------
+// One number, t, runs from 0 (PSP) to 1 (PS4) and follows the scroll like something with weight.
+// The real screen and buttons travel, and one canvas draws the body the whole way, PSP included, so there is no moment where one drawing replaces another.
+{
+  const el = $('psp'), room = el.closest('section'), rig = el.querySelector('.rig'), screen = $('screen'), [cross, shapes] = el.querySelectorAll('.pad'), device = el.querySelector('.device'), track = $('track'), hold = $('hold');
+  const menu = $('menu'), name = $('pick'), tiles = $('tiles'), play = $('boot'), poster = screen.querySelector('img'), before = room.querySelector('.on-psp'), after = room.querySelector('.on-ps4');
+  const small = [play, el.querySelector('.open'), el.querySelector('.keys'), el.querySelector('.nub'), before]; // what fades before anything moves
+  const labels = [...el.querySelectorAll('.pad [data-key]')].map(b => [b, b.getAttribute('aria-label')]), says = { ArrowLeft: 'Left, previous game', ArrowRight: 'Right, next game', ArrowUp: 'Up', ArrowDown: 'Down', KeyR: 'Triangle', KeyE: 'Square', Enter: 'Circle, back to the PSP', Space: 'Cross, show it again' };
+  const at = (t, a, b) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * u * (u * (6 * u - 15) + 10); }, mix = (a, b, u) => a + (b - a) * u;
+  const hump = (t, a, b) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return Math.sin(Math.PI * u) ** 2; };
+  let t = 0, speed = 0, raf = 0, last = 0, from, to, chosen = 0, turn = 0, B, S, left = 0, pin = 0, wait = 0, morph = 1, each = 1, sized = [], shown = 1, ink, dpr = 1, parts = {};
+  const EDGE = 24; // room around the drawing for shadows
+  const seen = (n, o) => { n.style.opacity = o; n.style.visibility = o > .01 ? 'visible' : 'hidden'; };
+  const svg = i => `<svg viewBox="0 78 960 444" preserveAspectRatio="xMidYMax slice">${Games.list[i][1]}</svg>`;
+  $('art').innerHTML = Games.list.map((_, i) => `<div class="scene">${svg(i)}</div>`).join('');
+  tiles.innerHTML = Games.list.map(([n], i) => `<button aria-label="${n}" aria-pressed="false">${svg(i)}</button>`).join('');
+  const scenes = [...$('art').children], board = new Image(); board.onload = () => { if (from) pose(); };
+  board.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">${Games.guts}</svg>`)}`;
+  function pick(i) {
+    chosen = (i + 3) % 3; const [title, , glow] = Games.list[chosen];
+    scenes.forEach((n, k) => n.classList.toggle('on', k === chosen)); if (name.textContent !== title) name.textContent = title;
+    if (parts.halo) parts.halo.style.boxShadow = `0 0 ${80 * S}px ${glow}99`; [...tiles.children].forEach((b, n) => b.setAttribute('aria-pressed', n === chosen));
+  }
+  // How big the PS4 can be here, how much scrolling the change takes, and where the PSP really sits on this screen
+  function plan() {
+    if (full) return;
+    if (el.classList.contains('ps4')) leave();
+    sized = [innerWidth, innerHeight]; const V = innerHeight, below = $('below').offsetHeight + 20;
+    B = innerWidth <= 700 ? Games.TALL : Games.WIDE; S = Math.min(1, el.clientWidth / B.size[0], Math.max(.5, (V - 32 - below) / B.size[1]));
+    const F = Math.max(B.size[1] * S, el.offsetHeight) + below;
+    pin = Math.max(12, (V - F) / 2); wait = V * .2; morph = V * (calm ? .4 : 2); each = V * .4;
+    hold.style.height = `${F}px`; hold.style.top = `${pin}px`; track.style.height = `${F + wait + morph + each * 3}px`;
+    const o = el.getBoundingClientRect(); left = (o.width - B.size[0] * S) / 2;
+    const box = n => { const q = n.getBoundingClientRect(); return [(q.left - o.left - left) / S, (q.top - o.top) / S, q.width / S, q.height / S]; };
+    const real = device.getBoundingClientRect().width / device.offsetWidth;
+    from = { h: o.height, dev: box(device), tv: box(screen), pads: [box(cross), box(shapes)], key: cross.offsetWidth, edge: real / S };
+    from.path = Games.psp(from.dev, parseFloat(getComputedStyle(device).borderTopLeftRadius) * real / S);
+    const [px, py, pw] = B.pad, k = pw / 340, d = 74 * k;
+    to = { h: B.size[1] * S, path: Games.ds4(B.pad), pads: [62, 278].map(x => [px + x * k - d / 2, py + 72 * k - d / 2, d]) };
+    // Layers, back to front: shelf, PS4, the TV's light, the body, the controller's small parts
+    const w = o.width + EDGE * 2, h = Math.max(from.h, to.h) + EDGE + 130, cut = B.set.indexOf('<g class="slab">');
+    dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3e6 / (w * h)));
+    const [vw, vh] = B.size, layer = (n, s) => `<svg data-n="${n}" viewBox="0 0 ${vw} ${vh}" width="${vw * S}" height="${vh * S}" style="left:${left}px;top:0">${s}</svg>`;
+    $('morph').innerHTML = layer('set', B.set.slice(0, cut)) + layer('slab', B.set.slice(cut)) + `<div class="halo" data-n="halo" style="left:${left + B.tv[0] * S}px;top:0;width:${B.tv[2] * S}px;height:${B.tv[3] * S}px"></div><canvas data-n="body" width="${Math.round(w * dpr)}" height="${Math.round(h * dpr)}" style="left:${-EDGE}px;top:${-EDGE}px;width:${w}px;height:${h}px"></canvas><svg data-n="bits" viewBox="0 0 340 215" width="${pw * S}" height="${215 * k * S}" style="left:${left + px * S}px;top:${py * S}px">${Games.extras()}</svg>`;
+    parts = Object.fromEntries([...$('morph').children].map(n => [n.dataset.n, n])); ink = parts.body.getContext('2d'); // sharp enough at twice the size, and light enough for a phone to redraw every frame
+    pick(chosen); pose();
+  }
+  const gone = () => pin - track.getBoundingClientRect().top; // pixels scrolled since the PSP came to rest
+  function enter() {
+    el.classList.remove('fitted', 'mini'); el.classList.add('ps4'); el.classList.toggle('tall', B === Games.TALL); rig.inert = false;
+    for (const [k, v] of [['--w', B.size[0]], ['--h', B.size[1]], ['--s', S.toFixed(4)], ['--key', `${from.key / 3}px`]]) el.style.setProperty(k, v);
+    el.style.height = `${to.h}px`; before.style.transform = `translateY(${from.h - to.h}px)`;
+    const [, , w, h] = B.tv; Object.assign(screen.style, { width: `${w}px`, height: `${h}px`, borderWidth: `${10 * from.edge * w / from.tv[2]}px` });
+  }
+  function leave() {
+    el.classList.remove('ps4', 'tall'); el.style.height = before.style.transform = ''; for (const n of [screen, cross, shapes]) n.style.cssText = '';
+    fit();
+  }
+  function body(fold, sink, apart, spark, chips) {
+    const c = ink, z = S * dpr, [x, y, dw, dh] = from.dev, [px, py, pw, ph] = B.pad, k = pw / 340, a = from.tv, e = from.edge;
+    const mid = mix(x + dw / 2, px + pw / 2, fold), cy = mix(y + dh / 2, py + ph / 2, fold), top = mix(y, py, fold), tall = mix(dh, ph, fold), gap = apart * dw * .035, tilt = apart * 4 * Math.PI / 180;
+    const shape = new Path2D(Games.outline(from.path, to.path, fold)), fill = c.createLinearGradient(0, top, 0, top + tall);
+    for (const [o, v] of [[0, '#4a4a52'], [.09, '#25252b'], [.42, '#17171b'], [1, '#0d0d10']]) fill.addColorStop(o, v);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, c.canvas.width, c.canvas.height);
+    c.setTransform(z, 0, 0, z, (EDGE + left) * dpr, EDGE * dpr);
+    c.save(); c.translate(0, sink + mix(16 * e, 7, fold)); c.globalAlpha = (1 - Math.min(1, apart * 1.6)) * mix(1, .55, fold); c.fillStyle = '#451a40'; c.fill(shape); c.restore();
+    for (const n of apart > .001 ? [0, 1] : [2]) { // whole while it's closed, two halves while it's open
+      const way = n === 2 ? 0 : n ? 1 : -1;
+      c.save(); c.translate(way * gap + mid, sink + cy); c.rotate(way * tilt); c.translate(-mid, -cy);
+      if (n !== 2) { c.beginPath(); n ? c.rect(mid - .4, -400, 1400, 1800) : c.rect(mid - 1400, -400, 1400.4, 1800); c.clip(); }
+      for (const m of n === 2 ? [0, 1] : [n]) {
+        const aw = mix(dw * .17, 62 * k, fold), ax = mix(m ? x + dw * .76 : x + dw * .07, px + (m ? 246 : 32) * k, fold), ay = mix(y - 7 * e, py - 5 * k, fold), r = aw * .3, g = Math.round(mix(0, 1, fold) * 255) / 255;
+        c.fillStyle = `rgb(${[[143, 43], [134, 43], [164, 51]].map(([p, q]) => Math.round(mix(p, q, g))).join()})`;
+        c.beginPath(); c.moveTo(ax, ay + r * 2); c.lineTo(ax, ay + r); c.quadraticCurveTo(ax, ay, ax + r, ay); c.lineTo(ax + aw - r, ay); c.quadraticCurveTo(ax + aw, ay, ax + aw, ay + r); c.lineTo(ax + aw, ay + r * 2); c.fill();
+      }
+      c.fillStyle = fill; c.fill(shape); c.strokeStyle = '#6a6a74'; c.lineWidth = 1.5; c.stroke(shape);
+      if (chips > .01 && board.complete && board.naturalWidth) { const gw = mix(a[2], 100 * k, fold), gh = mix(a[3], 58 * k, fold); c.globalAlpha = chips; c.drawImage(board, mid - gw / 2, mix(a[1], py + 8 * k, fold), gw, gh); }
+      c.restore();
+    }
+    if (spark > .01) {
+      const sx = px + pw / 2, sy = py + ph * .36 + sink, r = pw * .42, g = c.createRadialGradient(sx, sy, 0, sx, sy, r);
+      g.addColorStop(0, '#d9eeffcc'); g.addColorStop(.35, '#7cc0ff66'); g.addColorStop(1, '#5db4ff00'); c.save(); c.globalAlpha = spark; c.fillStyle = g; c.fillRect(sx - r, sy - r, r * 2, r * 2); c.restore();
+    }
+    return { mid, cy: cy + sink, was: cy, gap, tilt };
+  }
+  function pose() {
+    // Every part starts before the one ahead of it has finished, and each eases in and out, so something is always on the move and nothing stops short
+    const lift = at(t, 0, .56), drop = at(t, 0, .58), fold = at(t, .1, .8), apart = hump(t, .06, .72), set = at(t, .34, .84), slide = at(t, .46, .92), bits = at(t, .6, .86), on = at(t, .7, 1);
+    const [, py, , ph] = B.pad, sink = (drop - fold) * (py + ph / 2 - from.dev[1] - from.dev[3] / 2) * .85;
+    const b = body(fold, sink, apart, hump(t, .56, .9) * .8, 1 - at(t, .5, .74));
+    parts.set.style.opacity = set; parts.set.style.transform = `translateY(${(1 - set) * 60 * S}px)`;
+    parts.slab.style.opacity = slide; parts.slab.style.transform = `translate(${(slide - 1) * 80 * S}px,${(1 - set) * 60 * S}px)`;
+    parts.halo.style.opacity = on; parts.bits.style.opacity = bits; parts.bits.style.transform = `translateY(${sink * S}px)`;
+    seen(menu, on);
+    if (!el.classList.contains('ps4')) return;
+    const p = from.tv, q = B.tv;
+    screen.style.transform = `translate(${mix(p[0], q[0], lift)}px,${mix(p[1], q[1], lift)}px) scale(${mix(p[2], q[2], lift) / q[2]},${mix(p[3], q[3], lift) / q[3]})`;
+    [cross, shapes].forEach((pad, n) => {
+      const way = n ? 1 : -1, f = from.pads[n], g = to.pads[n], s = mix(f[2], g[2], fold), an = way * b.tilt, dx = mix(f[0] + f[2] / 2, g[0] + g[2] / 2, fold) - b.mid, dy = mix(f[1] + f[2] / 2, g[1] + g[2] / 2, fold) - b.was;
+      const cx = b.mid + way * b.gap + dx * Math.cos(an) - dy * Math.sin(an), y = b.cy + dx * Math.sin(an) + dy * Math.cos(an), h = s / 2;
+      pad.style.transform = `translate(${cx}px,${y}px) rotate(${an}rad) translate(${-h}px,${-h}px) scale(${s / from.key})`;
+    });
+  }
+  function state(px) { // everything that isn't the drawing: which words show, and what the buttons do
+    const dim = game || calm ? +(t === 0) : 1 - at(px / wait, .15, .95);
+    if (dim !== shown) { shown = dim; small.forEach(n => { n.style.opacity = dim; n.style.visibility = dim > .02 ? '' : 'hidden'; }); }
+    seen(after, at(t, .86, 1));
+    const on = t > .9; if (on === !!ps4) return;
+    labels.forEach(([b, was]) => b.setAttribute('aria-label', on ? says[b.dataset.key] : was)); menu.inert = !on;
+    ps4 = on ? key => { if (key === 'ArrowLeft') pick(chosen - 1); else if (key === 'ArrowRight') pick(chosen + 1); else if (key === 'Enter') back(); } : null;
+  }
+  function step(now) {
+    raf = 0; if (full) return;
+    const px = gone(), dt = Math.max(0, Math.min(50, now - last)) / 1000, was = t; last = now;
+    let goal = Math.min(1, Math.max(0, (px - wait) / morph)); if (calm) goal = +(goal > .5);
+    if (calm || px < -innerHeight * 1.5 || px > wait + morph + each * 3 + innerHeight * 1.5) { t = goal; speed = 0; } // out of sight
+    else { // a spring that never overshoots: it picks up speed and slows down, however jerky the finger or wheel is
+      const W = 11, n = 4, h = dt / n; for (let i = 0; i < n; i++) { speed += ((goal - t) * W * W - 2 * W * speed) * h; speed = Math.max(-1.1, Math.min(1.1, speed)); t += speed * h; }
+      if (Math.abs(goal - t) < .0004 && Math.abs(speed) < .004) { t = goal; speed = 0; } t = Math.min(1, Math.max(0, t));
+    }
+    if (t > 0 && !el.classList.contains('ps4')) { eject(); enter(); }
+    state(px); if (t === 0 && el.classList.contains('ps4')) leave(); if (t !== was) pose();
+    const n = Math.min(2, Math.max(0, Math.floor((px - wait - morph) / each))); // scrolling on goes through the games
+    if (n !== turn) { turn = n; pick(n); }
+    if (t !== goal) raf = requestAnimationFrame(step);
+  }
+  const wakeUp = () => { if (!raf) { last = performance.now() - 16; raf = requestAnimationFrame(step); } };
+  const back = () => { scrollTo({ top: scrollY + track.getBoundingClientRect().top - pin, behavior: calm ? 'auto' : 'smooth' }); play.focus({ preventScroll: true }); };
+  menu.inert = true;
+  [...tiles.children].forEach((b, i) => b.addEventListener('click', () => pick(i)));
+  $('backToPsp').addEventListener('click', back);
+  addEventListener('scroll', wakeUp, { passive: true });
+  addEventListener('resize', () => { // a phone's address bar sliding away isn't a new size
+    if (full || (innerWidth === sized[0] && Math.abs(innerHeight - sized[1]) < 140)) return;
+    t = speed = 0; plan(); wakeUp();
+  });
+  plan();
+  // Once the lettering has loaded and heights are final, a link straight to a room lands on it exactly
+  let moved = false; for (const n of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(n, () => { moved = true; }, { once: true, passive: true });
+  Promise.all([document.fonts?.ready, new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true }))]).then(() => {
+    if (!t) plan();
+    const aim = location.hash.length > 1 && $(decodeURIComponent(location.hash.slice(1)));
+    if (aim) for (const ms of [60, 300, 900, 1800]) setTimeout(() => { if (!moved && Math.abs(aim.getBoundingClientRect().top) > 2) aim.scrollIntoView({ behavior: 'instant' }); }, ms);
+    wakeUp();
+  });
+}
 
 // ---------- The hour in Ahmedabad, and rain on the roof ----------
 // The house follows the clock there, day from 6 am to 7 pm, until a visitor flips the switch.
