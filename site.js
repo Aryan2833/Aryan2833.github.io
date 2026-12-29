@@ -42,28 +42,14 @@ function arrange() {
 arrange();
 $('sort').addEventListener('click', () => { sorted = !sorted; arrange(); });
 
-// ---------- HR tech: the time clock ----------
-function clock() {
-  const [h, m] = india({ hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).split(':').map(Number);
-  const hand = (a, len, w) => `<path d="M110 92L${110 + Math.sin(a) * len} ${92 - Math.cos(a) * len}" stroke="#2a1416" stroke-width="${w}" stroke-linecap="round"/>`;
-  $('clock').innerHTML = `<path d="M20 34Q20 10 44 10H176Q200 10 200 34V250H20Z" fill="#b32639"/><path d="M20 34Q20 10 44 10H62V250H20Z" fill="#8c1a2b"/>
-    <circle cx="110" cy="92" r="66" fill="#f0b03a"/><circle cx="110" cy="92" r="57" fill="#fdf6e0"/>
-    ${[...Array(12).keys()].map(i => `<rect x="108" y="40" width="4" height="${i % 3 ? 7 : 13}" fill="#2a1416" transform="rotate(${i * 30} 110 92)"/>`).join('')}
-    ${hand((h % 12 + m / 60) * Math.PI / 6, 30, 7)}${hand(m * Math.PI / 30, 44, 4)}<circle cx="110" cy="92" r="6" fill="#b32639"/>
-    <rect x="62" y="180" width="96" height="12" rx="4" fill="#2a1416"/><rect x="74" y="186" width="72" height="50" fill="#fdf6e0"/><rect x="84" y="200" width="52" height="4" fill="#d8c9a4"/><rect x="84" y="212" width="52" height="4" fill="#d8c9a4"/>`;
-}
-clock(); setInterval(clock, 15000);
-let since = null;
-$('punch').addEventListener('click', () => {
-  const now = new Date(), t = india({ hour: 'numeric', minute: '2-digit' }, now), li = document.createElement('li');
-  li.innerHTML = `<span>${since ? 'Out' : 'In'}</span><span>${t}</span>`;
-  $('card').append(li); while ($('card').children.length > 6) $('card').firstChild.remove();
-  if (since) {
-    const s = Math.round((now - since) / 1000), m = Math.floor(s / 60);
-    $('punched').textContent = `Out at ${t}. You put in ${m ? `${m} minute${m > 1 ? 's' : ''}` : `${s} second${s === 1 ? '' : 's'}`}. Good shift.`; since = null;
-  } else { since = now; $('punched').textContent = `You're in at ${t}, Ahmedabad time.`; }
-  $('punch').textContent = since ? 'Punch out' : 'Punch in';
+// ---------- HR tech: small drawings of UPS and Data Desk, with made-up data ----------
+// Each button flips its drawing between before and after. The note under it says the same in words, for screen readers too.
+const flips = (button, box, note, before, after) => $(button).addEventListener('click', () => {
+  const on = $(box).classList.toggle('on');
+  [$(note).textContent, $(button).textContent] = on ? after : before;
 });
+flips('runmonth', 'ups', 'upsnote', ['Two files in. Nothing made yet.', 'Run a month'], ['Checked. Register, bank file, slips, and PF and ESIC files are ready.', 'Start again']);
+flips('tidy', 'desk2', 'desknote', ['This is how it looks in a chat.', 'See it in Data Desk'], ['The same worker, complete and checked.', 'Back to the chat']);
 
 // ---------- Learning: from an empty plot to a finished home ----------
 const LEVELS = ["Zero. It's just some land.", 'Level 1. You know where it begins and ends.', 'Level 2. You can read the papers.', "Level 3. You know what it's worth.", 'Level 4. You can spot the catch.', 'Hero. You could teach someone else.'];

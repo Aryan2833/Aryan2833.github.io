@@ -10,7 +10,7 @@
 <meta name="description" content="Aryan Patel: computer science at Cal State East Bay, data research at SLAC, now Operations Manager at Global Services in Ahmedabad. See the journey, then walk through a house with a room for each project and interest.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;700&family=Yatra+One&display=swap">
-<link rel="stylesheet" href="site.css?v=685e6a69">
+<link rel="stylesheet" href="site.css?v=13a97ce3">
 </head>
 <body>
 <header id="top">
@@ -40,7 +40,7 @@
       <li class="job"><img src="journey/slac.webp" alt="" width="960" height="720" loading="lazy"><div><p class="when">May to Dec 2022</p><h3>Research Assistant</h3><p class="where">SLAC National Accelerator Laboratory, California</p><p>Worked on data from the ATLAS experiment at CERN's Large Hadron Collider. I built a Python pipeline to process it and work out radiation damage factors.</p><p class="tags"><span>Python</span><span>NumPy</span><span>Pandas</span><span>Matplotlib</span></p></div></li>
       <li class="job"><img src="journey/coach.svg" alt="" width="960" height="510" loading="lazy"><div><p class="when">Aug 2023 to May 2024</p><h3>Academic Coach</h3><p class="where">California State University, East Bay</p><p>Coached autistic students one-on-one in the <a href="https://www.csueastbay.edu/clp/">College Link Program (CLP)</a>, building study and organization plans around each person.</p><p class="tags"><span>Coaching</span><span>Progress reports</span></p></div></li>
       <li class="job"><img src="journey/analyst.webp" alt="" width="960" height="720" loading="lazy"><div><p class="when">Jul 2024 to Jan 2025</p><h3>Business Analyst</h3><p class="where">T'sarE Media, remote</p><p>Market and competitor research for a US gaming startup, written up as reports for product and operations decisions.</p><p class="tags"><span>Market research</span><span>Reporting</span></p></div></li>
-      <li class="now"><picture><source media="(max-width:700px)" srcset="journey/systems.svg" width="640" height="320"><img src="journey/systems-wide.svg" alt="" width="1180" height="320" loading="lazy"></picture><div><p class="when">Jan 2025 to now</p><h3>Operations Manager</h3><p class="where"><a href="https://www.servicesglobal.in">Global Services</a>, Ahmedabad</p><p>I'm helping run our family business, in manpower, payroll and compliance, in a more systemized and streamlined way. My computer science background goes into the tools behind it.</p><ul><li><b>UPS</b> The payroll platform I designed and built. A month's work goes in, and the wages come out.</li><li><b>Data Desk</b> Being built now. It turns scattered messages about workers into one clear list.</li><li><b>Executive placement</b> A new division for mid to senior roles, which I set up.</li></ul><p class="tags"><span>Python</span><span>Flask</span><span>Payroll and compliance</span><span>Recruitment</span></p></div></li>
+      <li class="now"><picture><source media="(max-width:700px)" srcset="journey/systems.svg" width="640" height="320"><img src="journey/systems-wide.svg" alt="" width="1180" height="320" loading="lazy"></picture><div><p class="when">Jan 2025 to now</p><h3>Operations Manager</h3><p class="where"><a href="https://www.servicesglobal.in">Global Services</a>, Ahmedabad</p><p>I'm helping run our family business, in manpower, payroll and compliance, in a more systemized and streamlined way. My computer science background is the bridge: I build the tools that connect it to the work.</p><ul><li><b>UPS</b> The payroll tool I designed and built. Bills and attendance go in. Wage registers, bank files, and PF and ESIC files come out.</li><li><b>Data Desk</b> Now live. Supervisors add new workers from their phone, instead of in scattered messages, and the office gets one clean list.</li><li><b>Executive placement</b> A new division for mid to senior roles, which I set up.</li></ul><p class="tags"><span>Python</span><span>Flask</span><span>Payroll and compliance</span><span>Recruitment</span></p><a class="btn" href="#hr">See both tools</a></div></li>
     </ol>
   </div>
 </section>
@@ -130,18 +130,35 @@
 </section>
 
 <section class="hr" id="hr">
-  <div class="wrap two">
-    <div class="note">
-      <h2>HR tech</h2>
-      <p>I also work on tools for the people side of work. Those projects are private, so for now this room has a time clock and no links.</p>
-      <p id="punched">The clock runs on Ahmedabad time. Go on, punch in.</p>
-      <button class="btn" id="punch">Punch in</button>
-      <ul class="repos" data-room="hr"></ul>
+  <div class="wrap">
+    <div class="two top"><h2>HR tech</h2><p>On one side, a computer science degree. On the other, a family business in manpower, payroll and compliance. These are the two tools I'm building to connect them.</p></div>
+    <div class="tools">
+      <article class="tool">
+        <div class="demo" id="ups" aria-hidden="true">
+          <ul class="ins"><li>Bill</li><li>Attendance</li></ul>
+          <svg viewBox="0 0 60 40"><path d="M4 20h46M38 7l14 13-14 13" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <ul class="outs"><li>Wage register</li><li>Bank file</li><li>Wage slips</li><li>PF and ESIC files</li></ul>
+        </div>
+        <h3>UPS</h3>
+        <p class="when">In use at our office</p>
+        <p>The payroll tool I designed and built. A client's bill and attendance files go in. It checks them, then prepares the paperwork a month's payroll needs.</p>
+        <p class="small" id="upsnote" role="status">Two files in. Nothing made yet.</p>
+        <button class="btn" id="runmonth">Run a month</button>
+      </article>
+      <article class="tool">
+        <div class="demo" id="desk2" aria-hidden="true">
+          <div class="chat"><p>New worker joining tomorrow, name is Asha</p><p>photo is a bit blurry sorry</p><p>Which site is this for?</p><p>will send bank details later</p></div>
+          <div class="sheet"><b>Asha <small>made-up worker</small></b><dl><div><dt>Photo</dt><dd>Clear</dd></div><div><dt>Site</dt><dd>Filled in</dd></div><div><dt>Bank details</dt><dd>Filled in</dd></div><div><dt>Office check</dt><dd>Approved</dd></div></dl></div>
+        </div>
+        <h3>Data Desk</h3>
+        <p class="when">Live</p>
+        <p>Instead of scattered messages, a site supervisor adds each new worker from a phone, in English, Hindi or Gujarati. The office checks it and downloads a clean Excel file.</p>
+        <p class="small" id="desknote" role="status">This is how it looks in a chat.</p>
+        <button class="btn" id="tidy">See it in Data Desk</button>
+      </article>
     </div>
-    <div class="clockwork">
-      <svg id="clock" viewBox="0 0 220 250" aria-hidden="true"></svg>
-      <div class="card" aria-hidden="true"><b>Time card</b><ol id="card"></ol></div>
-    </div>
+    <p class="small foot">Both tools are private, so these are small drawings with made-up data.</p>
+    <ul class="repos" data-room="hr"></ul>
   </div>
 </section>
 
@@ -306,6 +323,6 @@
 <script src="me.js?v=ac1c3cee"></script>
 <script src="room.js?v=55016f48"></script>
 <script src="house.js?v=18db7b0d"></script>
-<script src="site.js?v=423b25ad"></script>
+<script src="site.js?v=f268b0ec"></script>
 </body>
 </html>
