@@ -1,0 +1,22 @@
+{
+  "name": "Phantom scam check",
+  "short_name": "Phantom",
+  "description": "Check a strange message or call before you pay, tap or share.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2c1a2e",
+  "theme_color": "#2c1a2e",
+  "icons": [
+    { "src": "icons/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/512-full.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "share_target": {
+    "action": "share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": { "title": "title", "text": "text", "url": "url", "files": [{ "name": "picture", "accept": ["image/*"] }] }
+  }
+}
