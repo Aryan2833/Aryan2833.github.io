@@ -22,52 +22,36 @@ $('river').addEventListener('click', e => {
 });
 $('plant').addEventListener('click', () => plant(.04 + Math.random() * .92, .05 + Math.random() * .9));
 $('report').addEventListener('click', () => { if (river.smoking) river.smoking--; planted(); });
-$('clear').addEventListener('click', () => { river.trees = []; river.smoking = 3; planted(); });
 
-// ---------- Systems: turn the pile into four trays ----------
-const TRAYS = [['Requests', '#e8553d'], ['Approvals', '#f3b43f'], ['Records', '#3f8f9c'], ['Follow-ups', '#6fa35a']];
-let sorted = false;
-const heap = [...Array(24).keys()].map(i => { const r = k => { const v = Math.sin(i * 91.7 + k * 37.3) * 9973; return v - Math.floor(v); }; return [40 + r(1) * 400, 50 + r(2) * 330, r(3) * 90 - 45]; });
-$('papers').innerHTML = TRAYS.map(([n, f], i) => `<g class="tray"><rect x="${i * 142}" y="452" width="132" height="42" rx="6" fill="#fdf6e0"/><rect x="${i * 142}" y="488" width="132" height="8" fill="${f}"/><text x="${i * 142 + 66}" y="479">${n}</text></g>`).join('')
-  + heap.map((_, i) => `<g class="sheet"><rect x="4" y="5" width="92" height="116" fill="#0002"/><rect width="92" height="116" fill="#fdf6e0"/><rect width="92" height="20" fill="${TRAYS[i % 4][1]}"/>${[34, 48, 62, 76].map((y, j) => `<rect x="12" y="${y}" width="${[68, 54, 62, 36][(i + j) % 4]}" height="5" fill="#cdbb95"/>`).join('')}<circle cx="74" cy="98" r="8" fill="none" stroke="${TRAYS[i % 4][1]}" stroke-width="4"/></g>`).join('');
-function arrange() {
-  $('papers').querySelectorAll('.sheet').forEach((s, i) => {
-    const [x, y, a] = sorted ? [(i % 4) * 142 + 20, 20 + Math.floor(i / 4) * 58, 0] : heap[i];
-    s.style.transitionDelay = sorted ? i * 25 + 'ms' : '0ms'; s.style.transform = `translate(${x}px,${y}px) rotate(${a}deg)`;
-  });
-  $('papers').classList.toggle('sorted', sorted);
-  $('sort').textContent = sorted ? 'Mess it up again' : 'Sort it out';
-  $('mess').textContent = sorted ? '24 papers, four trays. Anyone can find anything.' : '24 papers, and nobody knows whose they are.';
+// ---------- HR tech: step through UPS and Data Desk, drawn with made-up data ----------
+const rows = (...list) => `<ul class="rows">${list.map(([t, mark = '', cls = '']) => `<li class="${cls}"><span>${t}</span>${mark && `<b>${mark}</b>`}</li>`).join('')}</ul>`;
+const grid = (head, lines) => `<table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${lines.map(l => `<tr>${l.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+const handset = inner => `<div class="phone">${inner}</div>`;
+const WORDS = { English: ['New worker', 'Name', 'Photos of papers', 'Send'], 'हिंदी': ['नया कर्मचारी', 'नाम', 'कागज़ की फ़ोटो', 'भेजें'], 'ગુજરાતી': ['નવો કર્મચારી', 'નામ', 'કાગળના ફોટા', 'મોકલો'] };
+const addForm = lang => { const [a, b, c, d] = WORDS[lang]; return handset(`<p class="langs">${Object.keys(WORDS).map(l => `<span class="${l === lang ? 'on' : ''}">${l}</span>`).join('')}</p><strong>${a}</strong><p class="box"><small>${b}</small>Asha</p><p class="box"><small>${c}</small><i></i><i></i></p><p class="press">${d}</p>`); };
+const PICTURES = {
+  ups: [
+    () => `<div class="sheets">${grid(['Name', 'Days'], [['Asha', '26'], ['Ravi', '24']])}${grid(['', '1', '2', '3'], [['Asha', 'P', 'P', 'A'], ['Ravi', 'P', 'A', 'P']])}${grid(['Shift', 'Worker', 'Hours'], [['Day', 'Asha', '8'], ['Night', 'Ravi', '8']])}</div>`,
+    () => rows(['Every worker has details', 'OK'], ['Days fit the month', 'OK'], ['Two workers share one number', 'Look at this', 'ask']),
+    () => rows(['Days worked', '×'], ['Rate for that month', '='], ['Wages', '−'], ['PF, ESIC and professional tax', '='], ['Net pay', '', 'sum']),
+    () => rows(['Wage register', 'Ready'], ['Bank file', 'Ready'], ['Wage slips', 'Ready'], ['PF and ESIC files', 'Ready']),
+    () => rows(['December', 'Closed', 'sum'], ['Opened again, with a name and a reason', '1'], ['Corrected', '2'], ['Closed again', '3']),
+  ],
+  desk2: [
+    () => addForm('English'),
+    () => handset(`<strong>New worker</strong><p class="box"><small>Name</small>Asha</p><p class="wait">Not sent yet. It will go when the signal is back.</p>`),
+    () => rows(['Photo is clear', 'OK'], ['Bank account not used by anyone else', 'OK'], ['Asha may already be on the list', 'Office decides', 'ask']),
+    () => handset(`<strong>Asha</strong><p class="wait">The office needs a clearer photo of the bank passbook.</p><p class="press">Take the photo again</p>`),
+    () => grid(['Name', 'Site', 'Papers', 'Office'], [['Asha', 'Site 1', 'Complete', 'Approved'], ['Ravi', 'Site 2', 'Complete', 'Approved'], ['Meena', 'Site 1', 'Complete', 'Approved']]),
+  ],
+};
+for (const [id, pictures] of Object.entries(PICTURES)) {
+  const stage = $(id).querySelector('.look'), steps = [...$(id).querySelectorAll('.steps button')];
+  const show = i => { stage.innerHTML = pictures[i](); steps.forEach((b, n) => b.setAttribute('aria-expanded', n === i)); };
+  steps.forEach((b, i) => b.addEventListener('click', () => show(i))); show(0);
 }
-arrange();
-$('sort').addEventListener('click', () => { sorted = !sorted; arrange(); });
-
-// ---------- HR tech: small drawings of UPS and Data Desk, with made-up data ----------
-// Each button flips its drawing between before and after. The note under it says the same in words, for screen readers too.
-const flips = (button, box, note, before, after) => $(button).addEventListener('click', () => {
-  const on = $(box).classList.toggle('on');
-  [$(note).textContent, $(button).textContent] = on ? after : before;
-});
-flips('runmonth', 'ups', 'upsnote', ['Two files in. Nothing made yet.', 'Run a month'], ['Checked. Register, bank file, slips, and PF and ESIC files are ready.', 'Start again']);
-flips('tidy', 'desk2', 'desknote', ['This is how it looks in a chat.', 'See it in Data Desk'], ['The same worker, complete and checked.', 'Back to the chat']);
-
-// ---------- Learning: from an empty plot to a finished home ----------
-const LEVELS = ["Zero. It's just some land.", 'Level 1. You know where it begins and ends.', 'Level 2. You can read the papers.', "Level 3. You know what it's worth.", 'Level 4. You can spot the catch.', 'Hero. You could teach someone else.'];
-const bricks = (x, y, w, h) => { let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f4ead2"/><rect x="${x}" y="${y}" width="${w * .22}" height="${h}" fill="#dccba4"/>`; for (let j = 0; j * 26 < h - 14; j++) for (let i = 0; i < 3; i++) s += `<rect x="${x + 14 + ((i * 97 + j * 53) % (w - 44))}" y="${y + 12 + j * 26}" width="20" height="5" fill="#d2be92"/>`; return s; };
-$('plot').innerHTML = `<circle cx="440" cy="96" r="50" fill="#ffd98a"/><path d="M0 330q150-56 300-22t260-20v152H0z" fill="#c9683a"/><path d="M30 356L120 318H470L540 356 500 410H60z" fill="#a4532f"/><path d="M60 410H500v14H60z" fill="#7a3b1f"/>
-  <path d="M86 372q6-14 12 0M150 392q6-14 12 0M420 386q6-14 12 0M330 398q6-14 12 0" fill="none" stroke="#6fa35a" stroke-width="4"/>
-  <g class="st"><path d="M58 402V368M132 332V304M462 332V304M504 402V368" stroke="#fdf6e0" stroke-width="8"/><path d="M58 376L132 312H462L504 376z" fill="none" stroke="#fdf6e0" stroke-width="3" stroke-dasharray="10 7"/></g>
-  <g class="st"><path d="M140 344H440V376H140z" fill="#c9b79a"/><path d="M140 344H440v7H140z" fill="#eadcc0"/></g>
-  <g class="st">${bricks(156, 230, 268, 114)}<rect x="266" y="274" width="48" height="70" fill="#6b2f1f"/><circle cx="305" cy="311" r="4" fill="#f3b43f"/><rect x="184" y="264" width="52" height="42" fill="#2c6f86"/><rect x="344" y="264" width="52" height="42" fill="#2c6f86"/></g>
-  <g class="st"><rect x="144" y="216" width="292" height="16" fill="#b32639"/>${bricks(196, 130, 188, 86)}<rect x="222" y="154" width="42" height="40" fill="#2c6f86"/><rect x="316" y="154" width="42" height="40" fill="#2c6f86"/><path d="M176 132L290 62 404 132z" fill="#b32639"/><path d="M176 132L290 62 262 132z" fill="#8c1a2b"/></g>
-  <g class="st"><g fill="#ffe08a"><rect x="184" y="264" width="52" height="42"/><rect x="344" y="264" width="52" height="42"/><rect x="222" y="154" width="42" height="40"/><rect x="316" y="154" width="42" height="40"/></g><path d="M210 264v42M184 285h52M370 264v42M344 285h52M243 154v40M337 154v40" stroke="#6b2f1f" stroke-width="4"/><rect x="462" y="300" width="11" height="74" fill="#6b3f22"/><circle cx="446" cy="288" r="28" fill="#2f6b3a"/><circle cx="488" cy="284" r="30" fill="#2f6b3a"/><circle cx="466" cy="256" r="32" fill="#3f8748"/><circle cx="478" cy="248" r="16" fill="#6fae52"/><path d="M290 62V22" stroke="#6b2f1f" stroke-width="5"/><path d="M292 22h44l-12 12 12 12h-44z" fill="#f3b43f"/></g>`;
-let level = 0;
-function levelTo(n) {
-  level = n; $('plot').querySelectorAll('.st').forEach((s, i) => s.classList.toggle('on', i < n));
-  $('level').textContent = LEVELS[n]; $('up').disabled = n === 5; $('up').textContent = n === 5 ? 'All the way up' : 'Level up';
-}
-$('up').addEventListener('click', () => level < 5 && levelTo(level + 1));
-$('zero').addEventListener('click', () => levelTo(0));
+// The form on the phone changes language, as the real one does
+$('desk2').querySelector('.look').addEventListener('click', e => { const s = e.target.closest('.langs span'); if (s) e.currentTarget.innerHTML = addForm(s.textContent); });
 
 // ---------- Astronomy: the planets on a date ----------
 // Orbits at J2000 and their change per century (JPL's approximate elements, good from 1800 to 2050):
@@ -132,7 +116,7 @@ function draw() {
   $('phase').innerHTML = `<circle r="44" fill="#2c4069"/><path d="M0-44A44 44 0 0 ${wax ? 1 : 0} 0 44A${Math.abs(w).toFixed(1)} 44 0 0 ${(w > 0) === wax ? 0 : 1} 0-44" fill="#fdf6e0"/>`;
 }
 function halt() { cancelAnimationFrame(running); running = 0; $('run').textContent = 'Run time'; }
-draw(); setInterval(() => { if (live && !running) { shown = Date.now(); draw(); } }, 6e5);
+draw(); addEventListener('room', draw); setInterval(() => { if (live && !running) { shown = Date.now(); draw(); } }, 6e5);
 $('birth').addEventListener('submit', e => {
   e.preventDefault(); const t = Date.parse(`${$('bdate').value}T12:00:00+05:30`);
   if (!isNaN(t)) { halt(); live = false; shown = t; draw(); }
@@ -180,14 +164,14 @@ $('keys').innerHTML = `<rect x="6" y="10" width="520" height="400" fill="#1f5468
     return `<circle cx="${x}" cy="${y - 8}" r="3" fill="#43190f"/><g data-k="${i}"><rect x="${x - 20}" y="${y - 14}" width="40" height="56" fill="#0000"/><circle cx="${x}" cy="${y}" r="8" fill="none" stroke="${t}" stroke-width="5"/><path d="M${x} ${y + 9}v27m0-3h${8 + teeth * 2}m-${8 + teeth * 2}-9h${10 - teeth}" fill="none" stroke="${t}" stroke-width="5"/></g>`;
   }).join('');
 const hooks = [...$('keys').querySelectorAll('g')];
-function count() { const n = hooks.filter(k => !k.classList.contains('gone')).length; $('left').textContent = n ? `${n} key${n > 1 ? 's' : ''} on the wall.` : 'The wall is empty.'; }
+function count() { const n = hooks.filter(k => !k.classList.contains('gone')).length; $('left').textContent = n ? `${n} key${n > 1 ? 's' : ''} on the wall.` : 'The wall is empty.'; $('take').textContent = n ? 'Take a few' : 'Hang them back'; }
 $('keys').addEventListener('click', e => { const k = e.target.closest('g'); if (k) { k.classList.add('gone'); count(); } });
 $('take').addEventListener('click', () => {
   const on = hooks.filter(k => !k.classList.contains('gone'));
+  if (!on.length) { hooks.forEach(k => k.classList.remove('gone')); return count(); }
   for (let i = 0; i < 6 && on.length; i++) on.splice(Math.random() * on.length | 0, 1)[0].classList.add('gone');
   count();
 });
-$('hang').addEventListener('click', () => { hooks.forEach(k => k.classList.remove('gone')); count(); });
 
 // ---------- Books, movies, music. Titles live in content.js ----------
 const { books, movies, mixes } = CONTENT;
@@ -211,17 +195,6 @@ $('booknote').textContent = books.length ? `${books.length} favourites on the sh
 const next = CONTENT.next || [];
 $('next').hidden = !next.length;
 $('pile').innerHTML = next.map((k, i) => `<li style="background:${cover[(i * 2 + 1) % 6]};width:${[86, 78, 96, 72, 90][i % 5]}%;margin-left:${[4, 10, 0, 16, 6][i % 5]}%"><b>${esc(k.title)}</b> <span>${esc(k.by)}</span></li>`).join('');
-// The hall and the stairs between floors, with Toby leading the way and Aryan behind. dress() draws Aryan, because the clothes change with the hour.
-document.querySelectorAll('.flight').forEach(s => {
-  if (s.classList.contains('hall')) { // along the ground floor, past an open door
-    s.innerHTML = `<circle cx="430" cy="96" r="130" fill="url(#lamp)"/><path d="M372 196V44h116v152z" fill="#8b867c"/><path d="M382 196V54h96v142z" fill="#f0c987"/><path d="M382 196V54l34 16v126z" fill="#7c3a22"/><circle cx="408" cy="136" r="3.500" fill="#f3b43f"/><path d="M-3000 196H3560v14H-3000z" fill="#8b867c"/><path d="M-3000 196H3560v7H-3000z" fill="#d3ccbd"/><g class="climber" transform="translate(60 36) scale(.335)"></g><g transform="translate(176 126) scale(.46)">${DASH}</g>`;
-    return;
-  }
-  const step = i => [20 + i * 66, 196 - i * 22];
-  s.innerHTML = `<circle cx="500" cy="40" r="120" fill="url(#lamp)"/><path d="M20 210V196${[...Array(8).keys()].map(i => { const [x, y] = step(i); return `H${x}V${y}`; }).join('')}H3000V210z" fill="#8b867c"/>`
-    + [...Array(8).keys()].map(i => { const [x, y] = step(i); return `<path d="M${x - 5} ${y}h${i === 7 ? 2600 : 71}v7h-${i === 7 ? 2600 : 71}z" fill="#d3ccbd"/>`; }).join('')
-    + `<g class="climber" transform="translate(104 15) scale(.335)"></g><g transform="translate(224 70) rotate(-18) scale(.46)">${DASH}</g>`;
-});
 const pull = b => {
   $('shelf').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
   const k = books[b.dataset.b];
@@ -471,7 +444,7 @@ document.querySelectorAll('#flx input').forEach(s => {
 });
 addEventListener('popstate', shrink);
 addEventListener('keydown', e => { if (e.key === 'Escape' && full && !game) history.back(); });
-addEventListener('resize', fit); fit();
+addEventListener('resize', fit); addEventListener('room', fit); fit();
 
 // ---------- The PSP turns into a PS4 as the page scrolls ----------
 // One number, t, runs from 0 (PSP) to 1 (PS4) and follows the scroll like something with weight.
@@ -498,7 +471,7 @@ addEventListener('resize', fit); fit();
   }
   // How big the PS4 can be here, how much scrolling the change takes, and where the PSP really sits on this screen
   function plan() {
-    if (full) return;
+    if (full || !el.offsetWidth) return; // the room is shut
     if (el.classList.contains('ps4')) leave();
     sized = [innerWidth, innerHeight]; const V = innerHeight, below = $('below').offsetHeight + 20;
     B = innerWidth <= 700 ? Games.TALL : Games.WIDE; S = Math.min(1, el.clientWidth / B.size[0], Math.max(.5, (V - 32 - below) / B.size[1]));
@@ -585,7 +558,7 @@ addEventListener('resize', fit); fit();
     ps4 = on ? key => { if (key === 'ArrowLeft') pick(chosen - 1); else if (key === 'ArrowRight') pick(chosen + 1); else if (key === 'Enter') back(); } : null;
   }
   function step(now) {
-    raf = 0; if (full) return;
+    raf = 0; if (full || !el.offsetWidth) return;
     const px = gone(), dt = Math.max(0, Math.min(50, now - last)) / 1000, was = t; last = now;
     let goal = Math.min(1, Math.max(0, (px - wait) / morph)); if (calm) goal = +(goal > .5);
     if (calm || px < -innerHeight * 1.5 || px > wait + morph + each * 3 + innerHeight * 1.5) { t = goal; speed = 0; } // out of sight
@@ -609,13 +582,14 @@ addEventListener('resize', fit); fit();
     if (full || (innerWidth === sized[0] && Math.abs(innerHeight - sized[1]) < 140)) return;
     t = speed = 0; plan(); wakeUp();
   });
+  addEventListener('room', () => { t = speed = 0; plan(); wakeUp(); }); // stepping in starts from the PSP
   plan();
   // Once the lettering has loaded and heights are final, a link straight to a room lands on it exactly
   let moved = false; for (const n of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(n, () => { moved = true; }, { once: true, passive: true });
   Promise.all([document.fonts?.ready, new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true }))]).then(() => {
     if (!t) plan();
     const aim = location.hash.length > 1 && $(decodeURIComponent(location.hash.slice(1)));
-    if (aim) for (const ms of [60, 300, 900, 1800]) setTimeout(() => { if (!moved && Math.abs(aim.getBoundingClientRect().top) > 2) aim.scrollIntoView({ behavior: 'instant' }); }, ms);
+    if (aim && !aim.closest('[data-view]')) for (const ms of [60, 300, 900, 1800]) setTimeout(() => { if (!moved && Math.abs(aim.getBoundingClientRect().top) > 2) aim.scrollIntoView({ behavior: 'instant' }); }, ms);
     wakeUp();
   });
 }
@@ -631,7 +605,6 @@ function dress(day) {
   sunny = day; document.documentElement.classList.toggle('day', day);
   const me = day ? ME.day : ME.night;
   $('hi').innerHTML = $('face').innerHTML = me.hello; $('me').innerHTML = me.yard;
-  document.querySelectorAll('.climber').forEach((g, n) => { g.innerHTML = n === 2 ? me.coffee : n ? me.climb : me.walk; });
   $('porch').setAttribute('aria-label', `Aryan waving hello, in ${day ? 'a shirt, trousers and formal shoes' : 'a hoodie and joggers, headphones around the neck'}`);
   $('flip').textContent = $('flip2').textContent = day ? 'See it at night' : 'See it by day';
   $('whereami').textContent = day ? "The chair's empty while the sun's up. Come back after dark." : 'At night, this is where you can usually find me.';
@@ -697,7 +670,7 @@ async function fetchIt(x) {
   const home = feet(), to = Math.max(home + 40, Math.min($('yard').clientWidth - 40, x)), far = to - home, ms = 350 + far * 2.2;
   $('woof').textContent = 'Go on, Toby!';
   // The ball hops to the raised hand, then the arm comes over and lets go
-  const box = me.getBoundingClientRect(), hx = box.left - $('yard').getBoundingClientRect().left + box.width * .97, hy = box.height * .99;
+  const box = me.getBoundingClientRect(), hx = box.left - $('yard').getBoundingClientRect().left + box.width * .84, hy = box.height * .99;
   me.classList.add('wind');
   await glide(380, k => put(home + (hx - home) * k, hy * k + Math.sin(k * Math.PI) * 24));
   me.classList.replace('wind', 'let');
@@ -713,7 +686,7 @@ async function fetchIt(x) {
 }
 $('throw').addEventListener('click', () => fetchIt($('yard').clientWidth * (.6 + Math.random() * .4)));
 $('yard').addEventListener('click', e => { if (!e.target.closest('#pet')) fetchIt(e.clientX - $('yard').getBoundingClientRect().left); });
-put(feet()); addEventListener('resize', () => { if (!busy) put(feet()); });
+put(feet()); for (const n of ['resize', 'room']) addEventListener(n, () => { if (!busy) put(feet()); });
 
 // ---------- Courses open over the house, each at its own #name ----------
 const ART = {
@@ -748,7 +721,30 @@ function route() {
 const leave = () => { location.hash = from; };
 $('leave').addEventListener('click', leave);
 $('reader').addEventListener('cancel', e => { e.preventDefault(); leave(); });
-addEventListener('hashchange', route); route();
+// ---------- Rooms: the page is the house, and one room opens at a time at its own #name ----------
+const rooms = [...document.querySelectorAll('[data-view]')], order = [...new Set(rooms.map(r => r.dataset.view))];
+const MOVED = { systems: 'hr', 'mess-to-system': 'hr' }; // old links still land somewhere
+let inside = null, left = 0;
+function enter() {
+  const at = decodeURIComponent(location.hash.slice(1)), id = MOVED[at] || at, page = pages.find(p => p.id === id), spot = id ? $(id) : null;
+  const room = page ? page.room : spot?.closest('[data-view]')?.dataset.view ?? null;
+  if (room === inside) return;
+  if (!inside) left = scrollY;
+  silence(); eject(); halt();
+  inside = room; document.documentElement.classList.toggle('inside', !!room);
+  rooms.forEach(r => r.classList.toggle('open-room', r.dataset.view === room));
+  document.title = room ? `${$('house').querySelector(`[href="#${room}"]`).textContent.trim()} · Aryan Patel` : 'Aryan Patel';
+  if (room) {
+    const next = order[order.indexOf(room) + 1] || order[0];
+    $('next-room').href = `#${next}`; $('next-room').textContent = `Next room: ${$('house').querySelector(`[href="#${next}"]`).textContent.trim()}`;
+  }
+  dispatchEvent(new Event('room'));
+  if (room) { scrollTo({ top: 0, behavior: 'instant' }); if (!page) $('home').focus({ preventScroll: true }); }
+  else if (spot && id !== 'top') spot.scrollIntoView({ behavior: 'instant' });
+  else scrollTo({ top: left, behavior: 'instant' });
+}
+const go = () => { enter(); route(); };
+addEventListener('hashchange', go); go();
 
 // ---------- New public repos walk into the room their topic names ----------
 fetch(`https://api.github.com/users/${CONTENT.github}/repos?per_page=100&sort=pushed`).then(r => r.ok ? r.json() : []).then(list => {

@@ -38,9 +38,9 @@ const DASH = `<path class="tail" d="M58 74Q16 74 4 38 0 20 14 24q4 10 14 14l-4-1
   let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
   // Wall, its own colour underneath the hover, a floor, one thing standing on the floor (drawn up from y = 0), and the name
-  const room = (id, name, x, y, w, h, tone, colour, props) => `<a href="#${id}" class="room"><g transform="translate(${x} ${y})">
+  const room = (id, name, x, y, w, h, tone, colour, props) => `<a href="#${id}" class="room"><g id="pic-${id}" transform="translate(${x} ${y})">
     ${r(0, 0, w, h, `var(--w${tone})`)}${r(0, 0, w, h, colour, 'class="own"')}<ellipse cx="${w / 2}" cy="${h * .55}" rx="${w * .62}" ry="${h * .62}" fill="url(#lamp)" class="dusk"/>${r(0, h - 12, w, 12, 'var(--floor)')}<g transform="translate(${w / 2} ${h - 12})">${props}</g>${r(0, 0, w, 9, '#2a0f1a1c')}
-    ${r(2, 2, w - 4, h - 4, 'none', 'class="ring"')}<text x="16" y="42">${name}</text></g></a>`;
+    ${r(2, 2, w - 4, h - 4, 'none', 'class="ring"')}</g><text x="${x + 16}" y="${y + 42}">${name}</text></a>`;
 
   const tones = [clay, cream, teal, cream, ochre, '#a9825f'];
   const row = (y, a, b) => { let s = '', x = a, n = 0; while (x < b - 9) { const w = 9 + rnd() * 5, q = 25 + rnd() * 9; s += r(x, y - q, w, q, tones[(n++ + (y & 3)) % 6]); x += w + 1.5; } return s; };
@@ -52,9 +52,11 @@ const DASH = `<path class="tail" d="M58 74Q16 74 4 38 0 20 14 24q4 10 14 14l-4-1
   const music = r(-26, -104, 52, 34, '#2c2b31') + r(-23, -101, 46, 28, '#3a5560') + [0, 1, 2, 3, 4, 5, 6].map(i => r(-19 + i * 6, -87 - (i * 5 % 4) * 2.5, 3, 5 + (i * 5 % 4) * 5, ochre)).join('')
     + p('M-60-52l9-22H51l9 22z', '#34323a') + r(-60, -53, 120, 7, '#211f25') + [-32, 32].map(x => o(x, -64, 19, 8, '#1a191d') + o(x, -65, 14, 5.6, '#56545d') + o(x, -65, 5, 2.2, ochre)).join('') + r(-5, -70, 3, 11, cream) + r(2, -67, 3, 11, cream)
     + r(-66, -46, 132, 7, wood) + r(-58, -39, 7, 39, wood) + r(51, -39, 7, 39, wood);
-  const hr = r(-70, -52, 140, 7, wood) + r(-62, -45, 7, 45, wood) + r(55, -45, 7, 45, wood) + r(-46, -124, 92, 62, dark) + r(-41, -119, 82, 52, cream) + r(-8, -62, 16, 10, dark) + r(-20, -54, 40, 3, dark)
-    + c(-20, -101, 8, clay) + p('M-34-77q0-14 14-14t14 14z', clay) + r(4, -108, 28, 5, '#c9b393') + r(4, -97, 22, 5, '#c9b393') + r(4, -86, 28, 5, teal);
-  const systems = r(-46, -124, 92, 124, '#6f4a35') + [0, 1, 2, 3].map(i => r(-40, -118 + i * 29.5, 80, 25, [clay, ochre, cream, teal][i]) + r(-13, -109 + i * 29.5, 26, 5, dark)).join('') + r(-32, -130, 40, 6, cream) + r(-29, -135, 38, 5, '#e6d3b1');
+  // Two screens on one long desk: a payroll run ticking off, and a new worker's card
+  const screen = (x, inner) => `<g transform="translate(${x} 0)">${r(-46, -124, 92, 62, dark)}${r(-41, -119, 82, 52, cream)}${r(-8, -62, 16, 10, dark)}${r(-20, -54, 40, 3, dark)}${inner}</g>`;
+  const hr = r(-132, -52, 264, 7, wood) + r(-122, -45, 7, 45, wood) + r(115, -45, 7, 45, wood)
+    + screen(-62, r(-41, -119, 82, 11, clay) + [0, 1, 2].map(i => r(-33, -101 + i * 11, 42, 5, '#c9b393') + l(`M18 ${-99 + i * 11}l5 5 9-9`, teal, 3.5)).join(''))
+    + screen(62, c(-20, -101, 8, clay) + p('M-34-77q0-14 14-14t14 14z', clay) + r(4, -108, 28, 5, '#c9b393') + r(4, -97, 22, 5, '#c9b393') + r(4, -86, 28, 5, teal));
   const keys = r(-66, -130, 132, 92, wood) + r(-60, -124, 120, 80, '#a9754f') + [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const x = -43 + (i % 4) * 28, y = -108 + (i > 3) * 38; return `<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="${cream}" stroke-width="3.500"/>` + l(`M${x} ${y + 6}v13h5M${x} ${y + 13}h4`, cream, 3.5); }).join('');
   const games = p('M-34 0v-112l10-18H32l10 18V0z', clay) + p('M-34 0v-112l10-18V0z', '#9d422b') + r(-18, -118, 52, 9, ochre) + r(-16, -102, 48, 38, '#26313a') + p('M-10-72l12-16 9 10 8-6 9 12z', '#6fa58c') + p('M-24-56h62l8 12h-70z', '#e7c98d') + l('M-6-48v-11', dark, 3.5) + c(-6, -62, 5, dark) + c(16, -50, 3.5, clay) + c(27, -50, 3.5, teal);
   const learning = r(-66, -124, 132, 84, wood) + r(-60, -118, 120, 72, '#3c5a50') + l('M-42-58v-24l20-17 20 17v24zM-28-58v-15h12v15M14-92h32M14-78h22M14-64h32', cream, 3) + r(-30, -40, 60, 4, wood);
@@ -89,7 +91,7 @@ const DASH = `<path class="tail" d="M58 74Q16 74 4 38 0 20 14 24q4 10 14 14l-4-1
     <g fill="var(--far)">${span(-900, 250, 74, (x, i) => o(x, 640, 66, 60 + (i * 7 % 5) * 9, 'var(--far)'))}${span(1290, 2400, 74, (x, i) => o(x, 640, 66, 74 + (i * 7 % 5) * 11, 'var(--far)'))}</g>
     ${r(1262, 572, 1110, 92, 'var(--wall)')}${r(1262, 572, 1110, 4, shade)}
     <path d="M-900 634q600-12 1160 0v40H-900z" fill="var(--lawn)"/>
-    <a href="#community" class="room"><rect x="0" y="330" width="246" height="330" fill="#0000"/>${o(110, 656, 96, 6, '#0002')}${tree}${chabutro}<text x="14" y="334" class="out">Community</text></a>
+    <a href="#community" class="room"><rect x="0" y="330" width="246" height="330" fill="#0000"/><g id="pic-community">${o(110, 656, 96, 6, '#0002')}${tree}${chabutro}</g><text x="14" y="334" class="out">Community</text></a>
     <a href="#astronomy" class="room"><rect x="290" y="78" width="450" height="108" fill="#0000"/>
       ${at(618, 184, 1.1, l('M0-58l-24 58M0-58l24 58M0-58V0', dark, 4.5) + `<g transform="rotate(-32 0 -62)">${r(-52, -73, 90, 21, ochre)}${r(38, -78, 24, 31, '#b97f2c')}${r(-65, -68, 14, 11, dark)}</g>`)}
       <text x="316" y="164" class="out">Astronomy</text></a>
@@ -102,8 +104,7 @@ const DASH = `<path class="tail" d="M58 74Q16 74 4 38 0 20 14 24q4 10 14 14l-4-1
     ${room('movies', 'Movies &amp; TV', 938, 212, 320, 210, 2, '#e39a8c', movies)}
     ${room('learning', 'Learning', 264, 440, 174, 210, 3, '#f0a572', learning)}
     ${room('games', 'Games', 444, 440, 156, 210, 1, '#b99ac6', games)}
-    ${room('systems', 'Systems', 614, 440, 210, 210, 3, '#e6a5b4', systems)}
-    ${room('hr', 'HR tech', 830, 440, 210, 210, 2, '#9fd3c1', hr)}
+    ${room('hr', 'HR tech', 614, 440, 426, 210, 2, '#9fd3c1', hr)}
     ${room('privacy', 'Privacy', 1046, 440, 212, 210, 1, '#86b9cc', keys)}
     <g pointer-events="none">${l('M264 392H600M264 405H600', dark, 1.4)}
     ${cast(244, 188, 360, 24)}${cast(250, 422, 352, 18)}${post(250, 164, 14, 500)}

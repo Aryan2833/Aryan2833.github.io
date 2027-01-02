@@ -6,7 +6,6 @@ const CONTENT = {
   // Give a public repo one of these topics on GitHub and it appears in that room by itself.
   rooms: {
     community: ['community', 'community-data', 'civic-tech'],
-    systems: ['operations', 'automation', 'systems'],
     hr: ['hr-tech', 'hr'],
     learning: ['learning', 'education'],
     astronomy: ['astronomy', 'space'],
@@ -34,7 +33,6 @@ const CONTENT = {
   // Tools in apps/, opened from their rooms. site-tools/sync-tools.py copies them in from their own projects.
   tools: [
     { id: 'greenpulse', title: 'GreenPulse', room: 'community' },
-    { id: 'mess-to-system', title: 'Mess to system', room: 'systems' },
     { id: 'phantom', title: 'Phantom', room: 'privacy' },
     { id: 'terrace-tonight', title: 'Terrace tonight', room: 'astronomy' },
   ],
