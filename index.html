@@ -10,7 +10,7 @@
 <meta name="description" content="Aryan Patel: computer science at Cal State East Bay, data research at SLAC, now Operations Manager at Global Services in Ahmedabad. See the journey, then walk through a house with a room for each project and interest.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;700&family=Yatra+One&display=swap">
-<link rel="stylesheet" href="site.css?v=bf70ac88">
+<link rel="stylesheet" href="site.css?v=3a368bdf">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -124,28 +124,38 @@
   <div class="wrap">
     <div class="two top"><h2>HR tech</h2><p>On one side, a computer science degree. On the other, a family business in manpower, payroll and compliance. I build the tools that connect them, so the work doesn't depend on one person knowing how.</p></div>
     <article class="tool" id="ups">
-      <div class="about"><h3>UPS</h3><p class="when">In use at our office</p><p>The payroll tool I designed and built. It takes a month from attendance to finished paperwork.</p></div>
+      <div class="about"><h3>UPS</h3><p class="when">In use at our office</p><p>The payroll tool I designed and built for our office. It takes a month from attendance to finished paperwork.</p></div>
+      <dl class="reasons">
+        <div><dt>The problem</dt><dd>Every client site works in its own way, with its own attendance sheet and its own pay rules. Each one still has to end in the same things: a wage register, a bank file and the government files.</dd></div>
+        <div><dt>Why I made it</dt><dd>Only a few people in the office knew how certain jobs were done. When they were away, work got stuck. I wanted anyone on the team to be able to handle it.</dd></div>
+        <div><dt>What it helps with</dt><dd>Every site now follows the same few steps, whatever its sheet looks like. When something is off, UPS says what to fix.</dd></div>
+      </dl>
       <div class="walk">
         <div class="look" aria-hidden="true"></div>
         <ol class="steps">
-          <li><button aria-expanded="true">Files come in</button><p>Each client sends attendance and bills in its own Excel layout. UPS reads each one as it is, so nobody has to retype it.</p></li>
-          <li><button aria-expanded="false">Checks come first</button><p>Before any pay is worked out, it looks for problems, like missing details or two workers sharing one number.</p></li>
-          <li><button aria-expanded="false">Pay is worked out</button><p>Rates have a start date, so each month uses the rate that applied then. PF, ESIC and professional tax each follow their own rules.</p></li>
-          <li><button aria-expanded="false">The paperwork is ready</button><p>One run prepares the wage register, the bank file, the wage slips and the files for PF and ESIC.</p></li>
-          <li><button aria-expanded="false">The month is closed</button><p>A finished month is locked. Opening it again takes a name and a reason, and the history keeps both.</p></li>
+          <li><button aria-expanded="true">Files come in</button><p>Pick the month and the site, and UPS shows which files it needs. It reads each client's own Excel layout as it is.</p></li>
+          <li><button aria-expanded="false">Checks come first</button><p>If a file is missing or something important is wrong, it stops and says what to fix. Smaller doubts are marked for a person to look at.</p></li>
+          <li><button aria-expanded="false">Pay is worked out</button><p>Each site keeps its own pay rules. Rates have a start date, so every month uses the one that applied then.</p></li>
+          <li><button aria-expanded="false">The paperwork is ready</button><p>One run makes the site's wage register and bank file. The PF, ESIC and professional tax files come out of the same month.</p></li>
+          <li><button aria-expanded="false">The month is closed</button><p>A person checks the result, then the month is locked. Opening it again takes a name and a reason, and the history keeps both.</p></li>
         </ol>
       </div>
     </article>
     <article class="tool" id="desk2">
-      <div class="about"><h3>Data Desk</h3><p class="when">Live</p><p>Where a new worker's details start. It replaces scattered messages between the sites and the office.</p></div>
+      <div class="about"><h3>Data Desk</h3><p class="when">Live</p><p>The place between our sites and our office, where a new worker's details come in.</p></div>
+      <dl class="reasons">
+        <div><dt>The problem</dt><dd>Workers' details reached the office as WhatsApp messages and photos. Someone had to read each one, type it into the right file and ask again for whatever was missing.</dd></div>
+        <div><dt>Why I made it</dt><dd>My team was spending hours on data entry. I wanted something in the middle that takes in the messy part and hands the team clean, organised details.</dd></div>
+        <div><dt>What it helps with</dt><dd>It lets the office check details instead of typing them from a chat, and shows the supervisor what is still missing.</dd></div>
+      </dl>
       <div class="walk">
         <div class="look" aria-hidden="true"></div>
         <ol class="steps">
-          <li><button aria-expanded="true">Added from the site</button><p>A supervisor opens Data Desk on a phone, adds the new worker and photographs the papers. It speaks English, Hindi and Gujarati.</p></li>
-          <li><button aria-expanded="false">A weak signal is fine</button><p>If the signal drops, the entry waits on the phone and goes out later.</p></li>
-          <li><button aria-expanded="false">Problems are pointed out</button><p>It marks things like a worker added twice or a wrong bank branch code. A person in the office decides.</p></li>
+          <li><button aria-expanded="true">Added from the site</button><p>A supervisor adds the new worker on a phone, one small step at a time, mostly with photos. It speaks English, Hindi and Gujarati.</p></li>
+          <li><button aria-expanded="false">A weak signal is fine</button><p>Without a signal, the entry waits on the phone and goes out later. It says sent only when the office really has it.</p></li>
+          <li><button aria-expanded="false">Problems are pointed out</button><p>It marks things like a worker added twice or a wrong bank branch code. Nothing is saved to the records until a person in the office approves it.</p></li>
           <li><button aria-expanded="false">Questions go back</button><p>If something is missing, the office asks for a correction. The request appears on the supervisor's phone, in their language.</p></li>
-          <li><button aria-expanded="false">One clean file</button><p>Approved workers go into a tidy Excel file, instead of being copied out of chat messages.</p></li>
+          <li><button aria-expanded="false">One clean file</button><p>Approved workers go into an Excel file laid out the way that site already keeps its own. A list shows who still needs a PF or ESIC number.</p></li>
         </ol>
       </div>
     </article>
@@ -310,6 +320,6 @@
 <script src="room.js?v=55016f48"></script>
 <script src="games.js?v=2b3db5fd"></script>
 <script src="house.js?v=73fe1cb3"></script>
-<script src="site.js?v=94205800"></script>
+<script src="site.js?v=1205878d"></script>
 </body>
 </html>

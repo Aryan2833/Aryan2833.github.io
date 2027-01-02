@@ -27,14 +27,14 @@ $('report').addEventListener('click', () => { if (river.smoking) river.smoking--
 const rows = (...list) => `<ul class="rows">${list.map(([t, mark = '', cls = '']) => `<li class="${cls}"><span>${t}</span>${mark && `<b>${mark}</b>`}</li>`).join('')}</ul>`;
 const grid = (head, lines) => `<table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${lines.map(l => `<tr>${l.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
 const handset = inner => `<div class="phone">${inner}</div>`;
-const WORDS = { English: ['New worker', 'Name', 'Photos of papers', 'Send'], 'हिंदी': ['नया कर्मचारी', 'नाम', 'कागज़ की फ़ोटो', 'भेजें'], 'ગુજરાતી': ['નવો કર્મચારી', 'નામ', 'કાગળના ફોટા', 'મોકલો'] };
+const WORDS = { English: ['New worker', 'Name', 'Photos of papers', 'Send'], 'हिंदी': ['नया मज़दूर', 'नाम', 'कागज़ की फ़ोटो', 'भेजें'], 'ગુજરાતી': ['નવો કામદાર', 'નામ', 'કાગળના ફોટા', 'મોકલો'] };
 const addForm = lang => { const [a, b, c, d] = WORDS[lang]; return handset(`<p class="langs">${Object.keys(WORDS).map(l => `<span class="${l === lang ? 'on' : ''}">${l}</span>`).join('')}</p><strong>${a}</strong><p class="box"><small>${b}</small>Asha</p><p class="box"><small>${c}</small><i></i><i></i></p><p class="press">${d}</p>`); };
 const PICTURES = {
   ups: [
     () => `<div class="sheets">${grid(['Name', 'Days'], [['Asha', '26'], ['Ravi', '24']])}${grid(['', '1', '2', '3'], [['Asha', 'P', 'P', 'A'], ['Ravi', 'P', 'A', 'P']])}${grid(['Shift', 'Worker', 'Hours'], [['Day', 'Asha', '8'], ['Night', 'Ravi', '8']])}</div>`,
-    () => rows(['Every worker has details', 'OK'], ['Days fit the month', 'OK'], ['Two workers share one number', 'Look at this', 'ask']),
+    () => rows(['Both files are here', 'OK'], ['Every day can be read', 'OK'], ['Ravi has no pay rate yet', 'Fix this first', 'ask']),
     () => rows(['Days worked', '×'], ['Rate for that month', '='], ['Wages', '−'], ['PF, ESIC and professional tax', '='], ['Net pay', '', 'sum']),
-    () => rows(['Wage register', 'Ready'], ['Bank file', 'Ready'], ['Wage slips', 'Ready'], ['PF and ESIC files', 'Ready']),
+    () => rows(['Wage register', 'Ready'], ['Bank file', 'Ready'], ['PF and ESIC files', 'Ready'], ['Professional tax file', 'Ready']),
     () => rows(['December', 'Closed', 'sum'], ['Opened again, with a name and a reason', '1'], ['Corrected', '2'], ['Closed again', '3']),
   ],
   desk2: [
